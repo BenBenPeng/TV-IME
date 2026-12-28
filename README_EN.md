@@ -32,7 +32,7 @@ An open-source, lightweight, ad-free Input Method Editor (IME) designed for **So
 | **Full D-Pad Remote Control** | Intercepts `DPAD_UP/DOWN/LEFT/RIGHT`, `DPAD_CENTER`, `DEL`, and `BACK` while visible, with a unified 4×12 virtual cursor that never leaks focus back to the underlying app. |
 | **Offline Pinyin Engine (Full & Initials)** | Dynamic forward-maximum syllable segmentation (e.g. `huangyan` → `谎言`), continuous multi-character typing with partial consumption, and high-frequency initials prediction (`hy`, `wm`, etc.). |
 | **Offline Bilingual (ZH/EN) Voice ASR** | Powered by [Sherpa-ONNX](https://github.com/k2-fsa/sherpa-onnx) (`streaming-zipformer-small-bilingual-zh-en` int8). Click the on-screen **Voice** key to speak Chinese, English, or mixed sentences via the TV's built-in microphone—100% offline, no cloud API, no conflict with system assistant keys. |
-| **LAN QR Code Cross-Screen Input** | Built-in lightweight HTTP server (port `18888`). Scan the on-screen QR code with your phone's camera or WeChat to type, paste long URLs, or dictate with your phone's voice keyboard directly into the TV input box. |
+| **LAN QR Code Cross-Screen Input** | Built-in lightweight HTTP server (port `16888`). Scan the on-screen QR code with your phone's camera or WeChat to type, paste long URLs, or dictate with your phone's voice keyboard directly into the TV input box. |
 | **Separated Chinese / English Symbols** | Dedicated full-width Chinese punctuation and half-width English symbol pages with one-click toggle and clear top-bar status indicator. |
 
 ---
@@ -45,7 +45,7 @@ flowchart LR
     IME["SonyTV-IME Service"]
     PY["Offline Pinyin Engine<br/>Segmentation / Initials / Dict"]
     ASR["Sherpa-ONNX Offline ASR<br/>Bilingual ZH/EN Streaming"]
-    LAN["LAN HTTP Server :18888<br/>QR Web Input Page"]
+    LAN["LAN HTTP Server :16888<br/>QR Web Input Page"]
     PHONE["📱 Phone Browser / WeChat"]
 
     PHONE -- "Type / Paste / Voice" --> LAN
