@@ -20,7 +20,7 @@ class LanHttpServer(
     private val onAction: (String) -> Unit
 ) {
     companion object {
-        const val DEFAULT_PORT = 18888
+        const val DEFAULT_PORT = 16888
     }
 
     private val running = AtomicBoolean(false)
