@@ -17,10 +17,10 @@
 ## 界面与功能预览
 
 ### 1. 紧凑 1/3 屏三栏大屏键盘
-![SonyTV-IME 大屏键盘界面预览](docs/images/tv-keyboard-preview.svg)
+![TV-IME 大屏键盘界面预览](docs/images/tv-keyboard-preview.svg)
 
 ### 2. 手机扫码跨屏输入 & 核心亮点
-![SonyTV-IME 手机扫码与核心特性预览](docs/images/features-overview.svg)
+![TV-IME 手机扫码与核心特性预览](docs/images/features-overview.svg)
 
 ---
 
@@ -42,7 +42,7 @@
 ```mermaid
 flowchart LR
     TV["📺 Android TV 输入框"]
-    IME["SonyTV-IME 核心服务"]
+    IME["TV-IME 核心服务"]
     PY["离线拼音切分引擎<br/>全拼 / 简拼 / 词库"]
     LAN["局域网 HTTP 服务 :16888<br/>二维码扫码跨屏网页"]
     PHONE["📱 手机浏览器 / 微信"]
@@ -61,9 +61,9 @@ flowchart LR
 2. 通过 ADB 安装并启用：
 
 ```bash
-adb install -r TV极简输入法-1.0.apk
-adb shell ime enable com.sonytv.ime/.TvImeService
-adb shell ime set com.sonytv.ime/.TvImeService
+adb install -r TV-IME-1.0.1.apk
+adb shell ime enable com.tvime/.TvImeService
+adb shell ime set com.tvime/.TvImeService
 ```
 
 > 也可将 APK 拷贝至 U 盘在电视端安装，随后进入 **设置 → 系统 → 语言与输入法** 启用「TV极简输入法」并设为默认。

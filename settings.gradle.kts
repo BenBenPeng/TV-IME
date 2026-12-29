@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "SonyTV-IME"
+rootProject.name = "TV-IME"
 include(":app")

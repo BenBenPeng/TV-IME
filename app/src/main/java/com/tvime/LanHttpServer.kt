@@ -1,4 +1,4 @@
-package com.sonytv.ime
+package com.tvime
 
 import java.io.BufferedReader
 import java.io.InputStreamReader

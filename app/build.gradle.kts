@@ -4,15 +4,15 @@ plugins {
 }
 
 android {
-    namespace = "com.sonytv.ime"
+    namespace = "com.tvime"
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "com.sonytv.ime"
+        applicationId = "com.tvime"
         minSdk = 21
         targetSdk = 34
-        versionCode = 12
-        versionName = "1.0"
+        versionCode = 13
+        versionName = "1.0.1"
 
     }
 

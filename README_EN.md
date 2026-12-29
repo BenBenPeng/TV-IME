@@ -17,10 +17,10 @@ An open-source, lightweight, ad-free Input Method Editor (IME) designed for **So
 ## UI & Feature Previews
 
 ### 1. Compact 1/3-Screen Three-Column TV Keyboard
-![SonyTV-IME TV Keyboard Preview](docs/images/tv-keyboard-preview.svg)
+![TV-IME TV Keyboard Preview](docs/images/tv-keyboard-preview.svg)
 
 ### 2. Mobile QR Cross-Screen Typing & Highlights
-![SonyTV-IME Mobile QR & Features Overview](docs/images/features-overview.svg)
+![TV-IME Mobile QR & Features Overview](docs/images/features-overview.svg)
 
 ---
 
@@ -42,7 +42,7 @@ An open-source, lightweight, ad-free Input Method Editor (IME) designed for **So
 ```mermaid
 flowchart LR
     TV["📺 Android TV Input Box"]
-    IME["SonyTV-IME Service"]
+    IME["TV-IME Service"]
     PY["Offline Pinyin Engine<br/>Segmentation / Initials / Dict"]
     LAN["LAN HTTP Server :16888<br/>QR Web Input Page"]
     PHONE["📱 Phone Browser / WeChat"]
@@ -61,9 +61,9 @@ flowchart LR
 2. Install and enable via ADB:
 
 ```bash
-adb install -r TV极简输入法-1.0.apk
-adb shell ime enable com.sonytv.ime/.TvImeService
-adb shell ime set com.sonytv.ime/.TvImeService
+adb install -r TV-IME-1.0.1.apk
+adb shell ime enable com.tvime/.TvImeService
+adb shell ime set com.tvime/.TvImeService
 ```
 
 > You can also sideload the APK via USB drive, then enable **大屏极简输入法** under **Settings → System → Keyboard**.

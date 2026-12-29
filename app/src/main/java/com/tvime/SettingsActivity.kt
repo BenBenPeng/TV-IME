@@ -1,4 +1,4 @@
-package com.sonytv.ime
+package com.tvime
 
 import android.app.Activity
 import android.content.Intent

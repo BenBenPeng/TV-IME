@@ -23,7 +23,7 @@
   <text x="781" y="60" text-anchor="middle" fill="#94a3b8" font-family="-apple-system,PingFang SC,sans-serif" font-size="16">流浪地球</text>
   <rect x="862" y="34" width="130" height="40" rx="20" fill="#1e293b" stroke="#334155"/>
   <text x="927" y="60" text-anchor="middle" fill="#94a3b8" font-family="-apple-system,PingFang SC,sans-serif" font-size="16">庆余年</text>
-  <text x="1235" y="60" text-anchor="end" fill="#64748b" font-family="-apple-system,PingFang SC,sans-serif" font-size="15">TV极简输入法 v1.0 · 紧凑 1/3 屏高度</text>
+  <text x="1235" y="60" text-anchor="end" fill="#64748b" font-family="-apple-system,PingFang SC,sans-serif" font-size="15">TV极简输入法 v1.0.1 · 紧凑 1/3 屏高度</text>
 
   <!-- 输入法主面板 -->
   <rect x="0" y="128" width="1280" height="392" rx="0" fill="url(#imeBg)"/>

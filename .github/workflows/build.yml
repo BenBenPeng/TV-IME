@@ -1,8 +1,8 @@
-name: Build SonyTV-IME APK
+name: Build TV-IME APK
 
 on:
   push:
-    branches: [ "main", "master", "remote-uppercase-v1.1.4-lite" ]
+    branches: [ "main", "master" ]
     paths-ignore:
       - 'README*.md'
       - 'docs/**'
@@ -58,6 +58,8 @@ jobs:
           test "$(stat -c %s "$APK")" -lt 5000000
           APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)
           "$APKSIGNER" verify --verbose --print-certs "$APK"
+          AAPT="$(dirname "$APKSIGNER")/aapt"
+          "$AAPT" dump badging "$APK" | grep -F "package: name='com.tvime'"
 
       - name: 重命名产物
         run: |
@@ -69,7 +71,7 @@ jobs:
       - name: 上传 APK 产物 (Artifact)
         uses: actions/upload-artifact@v4
         with:
-          name: SonyTV-IME-APK
+          name: TV-IME-APK
           path: release-output/*.apk
 
       - name: 自动发布 GitHub Release（仅 Tag 触发）
@@ -80,5 +82,5 @@ jobs:
           body: |
             正式版：遥控器操作、离线中文拼音与英文、全角/半角符号、扫码跨屏输入（16888）。
             中/英按键高亮当前语言；中文键帽大写，英文默认小写，长按可单次输入大写。英文数字区使用小数点。
-            极简轻量，不含语音模块。首次从旧测试版迁移需卸载旧版；后续正式版本使用固定签名。
+            极简轻量，不含语音模块。包名统一为 com.tvime。首次从旧包名迁移需卸载旧版并重新启用；后续正式版本使用固定签名。
           files: release-output/*.apk
