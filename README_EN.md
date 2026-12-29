@@ -61,7 +61,7 @@ flowchart LR
 2. Install and enable via ADB:
 
 ```bash
-adb install -r TV-IME-1.0.1.apk
+adb install -r TV-IME-1.0.2.apk
 adb shell ime enable com.tv.ime/.TvImeService
 adb shell ime set com.tv.ime/.TvImeService
 ```

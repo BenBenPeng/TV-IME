@@ -38,9 +38,9 @@ class TvImeService : InputMethodService() {
     private var httpServer: LanHttpServer? = null
 
     private val composing = StringBuilder()
-    private var isChineseMode = Locale.getDefault().language.startsWith("zh")
+    private var isChineseMode = false
     private var isSymbolMode = false
-    private var isChineseSymbol = Locale.getDefault().language.startsWith("zh")
+    private var isChineseSymbol = false
 
     private var isCapsLocked = false
 
@@ -259,6 +259,14 @@ class TvImeService : InputMethodService() {
         inCandidateBar = false
         curRow = 0
         curCol = 3
+        // Start each new input session in English lowercase; preserve mode on editor restarts.
+        if (!restarting) {
+            isChineseMode = false
+            isChineseSymbol = false
+            isSymbolMode = false
+            isCapsLocked = false
+            renderMiddleKeys()
+        }
         clearComposing()
         refreshQrCode()
         updateCursorHighlight()
