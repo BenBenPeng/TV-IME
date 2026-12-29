@@ -10,7 +10,9 @@ import android.view.Gravity
 import android.view.KeyEvent
 import android.view.View
 import android.view.inputmethod.EditorInfo
+import android.view.ViewConfiguration
 import android.widget.Button
+import android.widget.FrameLayout
 import android.widget.HorizontalScrollView
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -51,6 +53,101 @@ class TvImeService : InputMethodService() {
     private var btnLangToggle: Button? = null
     private var btnSymbolToggle: Button? = null
     private var btnVoiceKey: Button? = null
+    private var keyboardOverlay: FrameLayout? = null
+    private var uppercaseButton: Button? = null
+    private var uppercaseLetter: String? = null
+    private var uppercaseSelected = false
+    private var pendingLetter: KeySpec? = null
+    private var pendingConfirmCode: Int? = null
+    private var pendingLongPress: Runnable? = null
+
+    private fun isConfirmKey(code: Int) = code == KeyEvent.KEYCODE_DPAD_CENTER ||
+        code == KeyEvent.KEYCODE_ENTER || code == KeyEvent.KEYCODE_NUMPAD_ENTER
+
+    private fun isLetter(spec: KeySpec) = !isSymbolMode && !spec.isFunc &&
+        spec.label.length == 1 && spec.label[0] in 'A'..'Z'
+
+    private fun cancelPendingLetter() {
+        pendingLongPress?.let { mainHandler.removeCallbacks(it) }
+        pendingLongPress = null
+        pendingLetter = null
+        pendingConfirmCode = null
+    }
+
+    private fun dismissUppercase() {
+        uppercaseButton?.let { keyboardOverlay?.removeView(it) }
+        uppercaseButton = null
+        uppercaseLetter = null
+        uppercaseSelected = false
+        updateCursorHighlight()
+    }
+
+    private fun showUppercase(spec: KeySpec) {
+        if (!isLetter(spec)) return
+        val overlay = keyboardOverlay ?: return
+        val anchor = keyButtons[curRow][curCol] ?: return
+        dismissUppercase()
+        uppercaseLetter = spec.label
+        val overlayPosition = IntArray(2)
+        val anchorPosition = IntArray(2)
+        overlay.getLocationInWindow(overlayPosition)
+        anchor.getLocationInWindow(anchorPosition)
+        val width = maxOf(anchor.width, dp(80))
+        val height = dp(32)
+        val left = (anchorPosition[0] - overlayPosition[0] + (anchor.width - width) / 2)
+            .coerceIn(0, maxOf(0, overlay.width - width))
+        val top = (anchorPosition[1] - overlayPosition[1] - height - dp(2)).coerceAtLeast(0)
+        val button = Button(this).apply {
+            text = "大写${spec.label}"
+            isAllCaps = false
+            isFocusable = false
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(Color.WHITE)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+            setPadding(dp(4), 0, dp(4), 0)
+            setBackgroundResource(R.drawable.key_func_bg)
+            elevation = dp(8).toFloat()
+            layoutParams = FrameLayout.LayoutParams(width, height).apply {
+                leftMargin = left
+                topMargin = top
+            }
+            setOnClickListener { commitUppercase() }
+        }
+        uppercaseButton = button
+        overlay.addView(button)
+        updateCursorHighlight()
+    }
+
+    private fun commitUppercase() {
+        val letter = uppercaseLetter ?: return
+        dismissUppercase()
+        if (composing.isNotEmpty()) commitFullText(composing.toString())
+        currentInputConnection?.commitText(letter, 1)
+    }
+
+    private fun startLetterPress(spec: KeySpec, keyCode: Int) {
+        cancelPendingLetter()
+        pendingLetter = spec
+        pendingConfirmCode = keyCode
+        val task = Runnable {
+            if (pendingLetter == spec && isInputViewShown) {
+                // Retain the key code until key-up, but suppress the lowercase input.
+                pendingLetter = null
+                showUppercase(spec)
+            }
+        }
+        pendingLongPress = task
+        mainHandler.postDelayed(task, ViewConfiguration.getLongPressTimeout().toLong())
+    }
+
+    private fun switchLanguageFromMenu() {
+        cancelPendingLetter()
+        dismissUppercase()
+        // Existing Chinese/English punctuation layers are full-/half-width modes.
+        handleKeyPress(KeySpec("", isFunc = true,
+            action = if (isSymbolMode) "SYM_LANG" else "LANG"))
+        updateCursorHighlight()
+    }
 
     // 统一二维按键网格（4 行 × 12 列：0..7 为中间区，8..11 为右侧数字区）
     private val keyButtons = Array(4) { arrayOfNulls<Button>(12) }
@@ -80,6 +177,8 @@ class TvImeService : InputMethodService() {
     }
 
     override fun onDestroy() {
+        cancelPendingLetter()
+        dismissUppercase()
         voiceRecognizer.release()
         httpServer?.stop()
         httpServer = null
@@ -142,13 +241,22 @@ class TvImeService : InputMethodService() {
         body.addView(buildRightKeypad())
 
         root.addView(body)
+        val overlay = FrameLayout(this).apply {
+            addView(root, FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.WRAP_CONTENT
+            ))
+        }
+        keyboardOverlay = overlay
         refreshQrCode()
         updateCursorHighlight()
-        return root
+        return overlay
     }
 
     override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
         super.onStartInputView(info, restarting)
+        cancelPendingLetter()
+        dismissUppercase()
         stopVoiceIfActive()
         inCandidateBar = false
         curRow = 0
@@ -159,6 +267,8 @@ class TvImeService : InputMethodService() {
     }
 
     override fun onFinishInputView(finishingInput: Boolean) {
+        cancelPendingLetter()
+        dismissUppercase()
         stopVoiceIfActive()
         clearComposing()
         super.onFinishInputView(finishingInput)
@@ -168,6 +278,45 @@ class TvImeService : InputMethodService() {
         if (!isInputViewShown) {
             return super.onKeyDown(keyCode, event)
         }
+        if (keyCode == KeyEvent.KEYCODE_MENU) {
+            if (event.repeatCount == 0) switchLanguageFromMenu()
+            return true
+        }
+        if (uppercaseLetter != null) {
+            when (keyCode) {
+                KeyEvent.KEYCODE_DPAD_UP -> {
+                    uppercaseSelected = true
+                    updateCursorHighlight()
+                    return true
+                }
+                KeyEvent.KEYCODE_DPAD_DOWN,
+                KeyEvent.KEYCODE_DPAD_LEFT,
+                KeyEvent.KEYCODE_DPAD_RIGHT,
+                KeyEvent.KEYCODE_BACK -> {
+                    dismissUppercase()
+                    return true
+                }
+            }
+            if (isConfirmKey(keyCode)) {
+                // The original held confirm must be released before selecting.
+                if (event.repeatCount == 0 && pendingConfirmCode == null) {
+                    if (uppercaseSelected) commitUppercase() else dismissUppercase()
+                }
+                return true
+            }
+        }
+        if (isConfirmKey(keyCode)) {
+            if (pendingConfirmCode != null) return true
+            val spec = if (!inCandidateBar) keySpecs[curRow][curCol] else null
+            if (spec != null && isLetter(spec)) {
+                if (event.repeatCount == 0) startLetterPress(spec, keyCode)
+                return true
+            }
+            // Non-letter keys retain their existing immediate activation.
+            activateCurrent()
+            return true
+        }
+        if (pendingConfirmCode != null) cancelPendingLetter()
         return when (keyCode) {
             KeyEvent.KEYCODE_DPAD_UP -> {
                 moveUp()
@@ -183,12 +332,6 @@ class TvImeService : InputMethodService() {
             }
             KeyEvent.KEYCODE_DPAD_RIGHT -> {
                 moveRight()
-                true
-            }
-            KeyEvent.KEYCODE_DPAD_CENTER,
-            KeyEvent.KEYCODE_ENTER,
-            KeyEvent.KEYCODE_NUMPAD_ENTER -> {
-                activateCurrent()
                 true
             }
             KeyEvent.KEYCODE_DEL -> {
@@ -217,7 +360,14 @@ class TvImeService : InputMethodService() {
         if (!isInputViewShown) {
             return super.onKeyUp(keyCode, event)
         }
+        if (isConfirmKey(keyCode) && pendingConfirmCode == keyCode) {
+            val spec = pendingLetter
+            cancelPendingLetter()
+            if (!event.isCanceled && spec != null) handleKeyPress(spec)
+            return true
+        }
         return when (keyCode) {
+            KeyEvent.KEYCODE_MENU,
             KeyEvent.KEYCODE_DPAD_UP,
             KeyEvent.KEYCODE_DPAD_DOWN,
             KeyEvent.KEYCODE_DPAD_LEFT,
@@ -283,9 +433,10 @@ class TvImeService : InputMethodService() {
     private fun updateCursorHighlight() {
         for (r in 0 until 4) {
             for (c in 0 until 12) {
-                keyButtons[r][c]?.isSelected = (!inCandidateBar && r == curRow && c == curCol)
+                keyButtons[r][c]?.isSelected = (!inCandidateBar && !uppercaseSelected && r == curRow && c == curCol)
             }
         }
+        uppercaseButton?.isSelected = uppercaseSelected
         for (i in candButtons.indices) {
             val selected = (inCandidateBar && i == curCandIndex)
             candButtons[i].isSelected = selected
@@ -409,6 +560,15 @@ class TvImeService : InputMethodService() {
                     updateCursorHighlight()
                     handleKeyPress(spec)
                 }
+                if (isLetter(spec)) {
+                    btn.setOnLongClickListener {
+                        inCandidateBar = false
+                        curRow = rIdx
+                        curCol = cIdx
+                        showUppercase(spec)
+                        true
+                    }
+                }
                 keyButtons[rIdx][cIdx] = btn
                 keySpecs[rIdx][cIdx] = spec
                 if (spec.action == "LANG") btnLangToggle = btn
@@ -487,6 +647,7 @@ class TvImeService : InputMethodService() {
     }
 
     private fun handleKeyPress(spec: KeySpec) {
+        if (uppercaseLetter != null) dismissUppercase()
         when (spec.action) {
             "VOICE" -> toggleVoiceInput()
             "BS" -> deleteOneChar()
