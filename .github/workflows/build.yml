@@ -17,7 +17,7 @@ env:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     steps:
       - name: 检出代码
@@ -34,8 +34,16 @@ jobs:
         with:
           gradle-version: "8.7"
 
+      - name: 配置 Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: "platforms;android-34 build-tools;34.0.0 ndk;26.3.11579264 cmake;3.22.1"
+
       - name: 安装 NDK 和 CMake
-        run: sdkmanager "ndk;26.3.11579264" "cmake;3.22.1"
+        run: |
+          SDKMANAGER="$(command -v sdkmanager || find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | head -1)"
+          test -x "$SDKMANAGER"
+          "$SDKMANAGER" "ndk;26.3.11579264" "cmake;3.22.1"
 
       - name: 验证本地整句拼音引擎
         run: |
