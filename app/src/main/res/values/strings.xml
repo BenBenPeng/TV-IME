@@ -22,9 +22,9 @@
     <string name="mode_cn_sym">CN Symbols</string>
     <string name="mode_en_sym">EN Symbols</string>
 
-    <string name="hint_default">Menu: language · Shift: caps lock · Left: scan QR</string>
-    <string name="hint_cn_sym">Chinese punctuation · Press EN Sym to switch</string>
-    <string name="hint_en_sym">English symbols · Press CN Sym to switch</string>
+    <string name="hint_default">Menu: language · English ⇧: caps lock · Left: scan QR</string>
+    <string name="hint_cn_sym">Chinese punctuation · Menu or 全/半 to switch</string>
+    <string name="hint_en_sym">English symbols · Menu or 全/半 to switch</string>
 
 
     <string name="settings_title">SonyTV IME</string>

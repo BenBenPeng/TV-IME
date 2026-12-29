@@ -11,8 +11,8 @@ android {
         applicationId = "com.sonytv.ime"
         minSdk = 21
         targetSdk = 34
-        versionCode = 8
-        versionName = "1.1.5"
+        versionCode = 9
+        versionName = "1.1.6"
 
     }
 

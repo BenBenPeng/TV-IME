@@ -20,7 +20,7 @@ import android.widget.TextView
 import java.util.Locale
 
 /**
- * 大屏极简电视输入法核心服务（v1.1.5）：
+ * 大屏极简电视输入法核心服务（v1.1.6）：
  * - 紧凑 1/3 屏高度布局 + 完整遥控器方向键接管
  * - 离线中文拼音：支持多字连续全拼动态切分 + 首字母简拼联想 + 高频影视/日常词库
  * - 独立「中文符号」与「英文符号」模式，顶部状态栏清晰标识
@@ -46,9 +46,8 @@ class TvImeService : InputMethodService() {
     private var qrImageView: ImageView? = null
     private var tvUrlHint: TextView? = null
     private var middleGridContainer: LinearLayout? = null
-    private var rightGridContainer: LinearLayout? = null
-    private var btnLangToggle: Button? = null
-    private var btnSymbolToggle: Button? = null
+    private var numberGridContainer: LinearLayout? = null
+    private var actionGridContainer: LinearLayout? = null
     private var keyboardOverlay: FrameLayout? = null
     private var uppercaseButton: Button? = null
     private var uppercaseLetter: String? = null
@@ -145,11 +144,11 @@ class TvImeService : InputMethodService() {
         updateCursorHighlight()
     }
 
-    // 统一二维按键网格（4 行 × 12 列：0..7 为中间区，8..11 为右侧数字区）
+    // 统一二维按键网格（4 行 × 12 列：0..2 为数字区，3..10 为字母区，11 为功能区）
     private val keyButtons = Array(4) { arrayOfNulls<Button>(12) }
     private val keySpecs = Array(4) { arrayOfNulls<KeySpec>(12) }
     private var curRow = 0
-    private var curCol = 0
+    private var curCol = 3
 
     // 顶部候选词栏虚拟光标
     private val candButtons = ArrayList<Button>()
@@ -231,8 +230,10 @@ class TvImeService : InputMethodService() {
         }
 
         body.addView(buildQrCard())
+        body.addView(buildNumberKeypad())
         body.addView(buildMiddleKeyboard())
-        body.addView(buildRightKeypad())
+        body.addView(buildActionKeypad())
+        renderMiddleKeys()
 
         root.addView(body)
         val overlay = FrameLayout(this).apply {
@@ -253,7 +254,7 @@ class TvImeService : InputMethodService() {
         dismissUppercase()
         inCandidateBar = false
         curRow = 0
-        curCol = 0
+        curCol = 3
         clearComposing()
         refreshQrCode()
         updateCursorHighlight()
@@ -337,7 +338,6 @@ class TvImeService : InputMethodService() {
                     composing.isNotEmpty() -> deleteOneChar()
                     isSymbolMode -> {
                         isSymbolMode = false
-                        btnSymbolToggle?.text = getString(R.string.key_sym)
                         renderMiddleKeys()
                         updateTopBar()
                     }
@@ -377,7 +377,7 @@ class TvImeService : InputMethodService() {
     private fun moveUp() {
         if (inCandidateBar) return
         if (curRow > 0) {
-            curRow--
+            curRow = if (curCol == 11 && curRow == 3) 1 else curRow - 1
         } else if (candButtons.isNotEmpty()) {
             inCandidateBar = true
             curCandIndex = curCandIndex.coerceIn(0, candButtons.lastIndex)
@@ -389,7 +389,7 @@ class TvImeService : InputMethodService() {
         if (inCandidateBar) {
             inCandidateBar = false
             curRow = 0
-        } else if (curRow < 3) {
+        } else if (curRow < 3 && !(curCol == 11 && curRow == 2)) {
             curRow++
         }
         updateCursorHighlight()
@@ -426,7 +426,8 @@ class TvImeService : InputMethodService() {
     private fun updateCursorHighlight() {
         for (r in 0 until 4) {
             for (c in 0 until 12) {
-                keyButtons[r][c]?.isSelected = (!inCandidateBar && !uppercaseSelected && r == curRow && c == curCol)
+                keyButtons[r][c]?.isSelected = (!inCandidateBar && !uppercaseSelected && c == curCol &&
+                    (r == curRow || (c == 11 && r >= 2 && curRow >= 2)))
             }
         }
         uppercaseButton?.isSelected = uppercaseSelected
@@ -483,144 +484,116 @@ class TvImeService : InputMethodService() {
         return card
     }
 
-    private fun buildMiddleKeyboard(): View {
-        val container = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 2.0f).apply {
-                rightMargin = dp(10)
-            }
+    private fun buildNumberKeypad(): View = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 3f).apply {
+            rightMargin = dp(18)
         }
-        middleGridContainer = container
-        renderMiddleKeys()
-        return container
+        numberGridContainer = this
     }
 
-    private fun renderMiddleKeys() {
-        val container = middleGridContainer ?: return
-        container.removeAllViews()
+    private fun buildMiddleKeyboard(): View = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 8f)
+        middleGridContainer = this
+    }
 
-        val rows: List<List<KeySpec>> = when {
+    private fun buildActionKeypad(): View = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        layoutParams = LinearLayout.LayoutParams(0, dp(156), 1f)
+        actionGridContainer = this
+    }
+
+    private fun func(label: String, action: String) = KeySpec(label, true, action)
+
+    private fun renderMiddleKeys() {
+        val numbers = numberGridContainer ?: return
+        val middle = middleGridContainer ?: return
+        val actions = actionGridContainer ?: return
+        numbers.removeAllViews()
+        middle.removeAllViews()
+        actions.removeAllViews()
+        val chinesePunctuation = if (isSymbolMode) isChineseSymbol else isChineseMode
+        val numberRows = listOf(
+            listOf("1", "2", "3"), listOf("4", "5", "6"), listOf("7", "8", "9"),
+            if (chinesePunctuation) listOf("，", "0", "。") else listOf(".com", "0", "@")
+        ).map { row -> row.map { KeySpec(it) } }
+        val left = func("←", "LEFT")
+        val right = func("→", "RIGHT")
+        val rows = when {
             !isSymbolMode -> listOf(
-                listOf("A", "B", "C", "D", "E", "F", "G").map { KeySpec(it) } + KeySpec("⌫", isFunc = true, action = "BS"),
-                listOf("H", "I", "J", "K", "L", "M", "N").map { KeySpec(it) } + KeySpec("⏎", isFunc = true, action = "ENTER"),
-                listOf("O", "P", "Q", "R", "S", "T").map { KeySpec(it) } + listOf(
-                    KeySpec("Shift", isFunc = true, action = "SHIFT"),
-                    KeySpec("␣", isFunc = true, action = "SPACE")
-                ),
-                listOf(KeySpec(getString(if (isChineseMode) R.string.key_lang_cn else R.string.key_lang_en), isFunc = true, action = "LANG")) +
-                    listOf("U", "V", "W", "X", "Y", "Z").map { KeySpec(it) } +
-                    listOf(KeySpec("符号", isFunc = true, action = "SYM"))
+                "ABCDEFG".map { KeySpec(it.toString()) } + if (isChineseMode) func("清除", "CLEAR") else func("⇧", "SHIFT"),
+                "HIJKLMN".map { KeySpec(it.toString()) } + func("中/英", "LANG"),
+                "OPQRSTU".map { KeySpec(it.toString()) } + func("符号", "SYM"),
+                "VWXYZ".map { KeySpec(it.toString()) } + listOf(left, right, func("␣", "SPACE"))
             )
             isChineseSymbol -> listOf(
-                listOf("，", "。", "、", "；", "：", "？", "！").map { KeySpec(it) } + KeySpec("⌫", isFunc = true, action = "BS"),
-                listOf("“", "”", "‘", "’", "（", "）", "《").map { KeySpec(it) } + KeySpec("⏎", isFunc = true, action = "ENTER"),
-                listOf("》", "【", "】", "—", "…", "·", "￥").map { KeySpec(it) } + KeySpec(getString(R.string.key_clear), isFunc = true, action = "CLEAR"),
-                listOf(
-                    KeySpec(getString(R.string.key_to_en_sym), isFunc = true, action = "SYM_LANG"),
-                    KeySpec(getString(R.string.key_back), isFunc = true, action = "SYM")
-                ) + listOf("～", "〈", "〉", "「", "」", "␣").map {
-                    if (it == "␣") KeySpec("␣", isFunc = true, action = "SPACE") else KeySpec(it)
-                }
+                listOf("！", "？", "（", "）", "—", "；", "：", "·").map { KeySpec(it) },
+                listOf("《", "》", "【", "】", "“", "”", "～").map { KeySpec(it) } + func("全/半", "SYM_LANG"),
+                listOf("‘", "’", "＋", "－", "×", "÷", "|").map { KeySpec(it) } + func("返回", "SYM"),
+                listOf("\\", "/", "、", "#", "……", "￥").map { KeySpec(it) } + listOf(left, right)
             )
             else -> listOf(
-                listOf(",", ".", "/", ":", ";", "?", "!").map { KeySpec(it) } + KeySpec("⌫", isFunc = true, action = "BS"),
-                listOf("@", "-", "_", "(", ")", "[", "]").map { KeySpec(it) } + KeySpec("⏎", isFunc = true, action = "ENTER"),
-                listOf("+", "=", "#", "*", "&", "%", "$").map { KeySpec(it) } + KeySpec(getString(R.string.key_clear), isFunc = true, action = "CLEAR"),
-                listOf(
-                    KeySpec(getString(R.string.key_to_cn_sym), isFunc = true, action = "SYM_LANG"),
-                    KeySpec(getString(R.string.key_back), isFunc = true, action = "SYM")
-                ) + listOf("~", "'", "\"", "\\", "|", "␣").map {
-                    if (it == "␣") KeySpec("␣", isFunc = true, action = "SPACE") else KeySpec(it)
-                }
+                listOf("~", "!", "#", "$", "^", "%", "&", "`").map { KeySpec(it) },
+                listOf("?", "(", ")", "_", "+", "=", "*").map { KeySpec(it) } + func("全/半", "SYM_LANG"),
+                listOf(";", ":", "'", "\"", "-", "<", ">").map { KeySpec(it) } + func("返回", "SYM"),
+                listOf(",", ".", "[", "]", "/", "\\").map { KeySpec(it) } + listOf(left, right)
             )
         }
 
-        for ((rIdx, row) in rows.withIndex()) {
-            val rowLayout = LinearLayout(this).apply {
-                orientation = LinearLayout.HORIZONTAL
-                layoutParams = LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT,
-                    dp(36)
-                ).apply {
-                    if (rIdx > 0) topMargin = dp(4)
-                }
-            }
-            for ((cIdx, spec) in row.withIndex()) {
-                // Keep uppercase KeySpec values for long press and input logic.
-                val label = if (isLetter(spec) && !isCapsLocked) spec.label.lowercase(Locale.ROOT) else spec.label
-                val btn = createKeyButton(label, spec.isFunc) {
-                    inCandidateBar = false
-                    curRow = rIdx
-                    curCol = cIdx
-                    updateCursorHighlight()
-                    handleKeyPress(spec)
-                }
-                if (isLetter(spec)) {
-                    btn.setOnLongClickListener {
-                        inCandidateBar = false
-                        curRow = rIdx
-                        curCol = cIdx
-                        showUppercase(spec)
-                        true
+        fun renderRows(container: LinearLayout, specs: List<List<KeySpec>>, offset: Int) {
+            for ((r, row) in specs.withIndex()) {
+                val rowLayout = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(36)).apply {
+                        if (r > 0) topMargin = dp(4)
                     }
                 }
-                keyButtons[rIdx][cIdx] = btn
-                keySpecs[rIdx][cIdx] = spec
-                if (spec.action == "LANG") btnLangToggle = btn
-                if (spec.action == "SHIFT" && isCapsLocked) btn.setTextColor(Color.parseColor("#FDE047"))
-                rowLayout.addView(btn)
+                row.forEachIndexed { i, spec -> rowLayout.addView(makeGridKey(spec, r, offset + i)) }
+                container.addView(rowLayout)
             }
-            container.addView(rowLayout)
+        }
+        renderRows(numbers, numberRows, 0)
+        renderRows(middle, rows, 3)
+        // Rightmost column: hide, delete, and a single two-row Enter button.
+        listOf(func("收起", "HIDE"), func("⌫", "BS"), func("确定", "ENTER")).forEachIndexed { r, spec ->
+            val button = makeGridKey(spec, r, 11)
+            button.layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(if (r == 2) 76 else 36)).apply {
+                marginStart = dp(2)
+                marginEnd = dp(2)
+                if (r > 0) topMargin = dp(4)
+            }
+            actions.addView(button)
+            if (r == 2) {
+                keyButtons[3][11] = button
+                keySpecs[3][11] = spec
+            }
         }
         updateCursorHighlight()
     }
 
-    private fun buildRightKeypad(): View {
-        val container = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1.0f)
+    private fun makeGridKey(spec: KeySpec, row: Int, col: Int): Button {
+        val label = if (isLetter(spec) && !isCapsLocked) spec.label.lowercase(Locale.ROOT) else spec.label
+        val button = createKeyButton(label, spec.isFunc) {
+            inCandidateBar = false
+            curRow = row
+            curCol = col
+            updateCursorHighlight()
+            handleKeyPress(spec)
         }
-        rightGridContainer = container
-
-        val rows = listOf(
-            listOf(KeySpec("1"), KeySpec("2"), KeySpec("3"), KeySpec(getString(R.string.key_sym), isFunc = true, action = "SYM")),
-            listOf(KeySpec("4"), KeySpec("5"), KeySpec("6"), KeySpec("@")),
-            listOf(KeySpec("7"), KeySpec("8"), KeySpec("9"), KeySpec(getString(R.string.key_hide), isFunc = true, action = "HIDE")),
-            listOf(
-                KeySpec("←", isFunc = true, action = "LEFT"),
-                KeySpec("→", isFunc = true, action = "RIGHT"),
-                KeySpec("0"),
-                KeySpec(getString(R.string.key_clear), isFunc = true, action = "CLEAR")
-            )
-        )
-
-        for ((rIdx, row) in rows.withIndex()) {
-            val rowLayout = LinearLayout(this).apply {
-                orientation = LinearLayout.HORIZONTAL
-                layoutParams = LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT,
-                    dp(36)
-                ).apply {
-                    if (rIdx > 0) topMargin = dp(4)
-                }
+        if (isLetter(spec)) {
+            button.setOnLongClickListener {
+                inCandidateBar = false
+                curRow = row
+                curCol = col
+                showUppercase(spec)
+                true
             }
-            for ((offset, spec) in row.withIndex()) {
-                val cIdx = 8 + offset
-                val btn = createKeyButton(spec.label, spec.isFunc) {
-                    inCandidateBar = false
-                    curRow = rIdx
-                    curCol = cIdx
-                    updateCursorHighlight()
-                    handleKeyPress(spec)
-                }
-                keyButtons[rIdx][cIdx] = btn
-                keySpecs[rIdx][cIdx] = spec
-                if (spec.action == "SYM") btnSymbolToggle = btn
-                rowLayout.addView(btn)
-            }
-            container.addView(rowLayout)
         }
-        return container
+        if (spec.action == "SHIFT" && isCapsLocked) button.setTextColor(Color.parseColor("#FDE047"))
+        keyButtons[row][col] = button
+        keySpecs[row][col] = spec
+        return button
     }
 
     private fun createKeyButton(label: String, isFunc: Boolean, onClick: () -> Unit): Button {
@@ -673,7 +646,6 @@ class TvImeService : InputMethodService() {
                 isChineseMode = !isChineseMode
                 isCapsLocked = false
                 renderMiddleKeys()
-                btnLangToggle?.text = getString(if (isChineseMode) R.string.key_lang_cn else R.string.key_lang_en)
                 updateTopBar()
             }
             "SYM" -> {
@@ -681,7 +653,6 @@ class TvImeService : InputMethodService() {
                     isChineseSymbol = isChineseMode
                 }
                 isSymbolMode = !isSymbolMode
-                btnSymbolToggle?.text = getString(if (isSymbolMode) R.string.key_abc else R.string.key_sym)
                 renderMiddleKeys()
                 updateTopBar()
             }
@@ -780,6 +751,10 @@ class TvImeService : InputMethodService() {
 
     private fun clearEditorText() {
         val ic = currentInputConnection ?: return
+        if (ic.performContextMenuAction(android.R.id.selectAll)) {
+            ic.commitText("", 1)
+            return
+        }
         val before = ic.getTextBeforeCursor(500, 0)?.length ?: 0
         val after = ic.getTextAfterCursor(500, 0)?.length ?: 0
         if (before > 0 || after > 0) {

@@ -22,9 +22,9 @@
     <string name="mode_cn_sym">中文符号</string>
     <string name="mode_en_sym">英文符号</string>
 
-    <string name="hint_default">菜单切换中英文 · Shift 锁定大写 · 左侧手机扫码</string>
-    <string name="hint_cn_sym">当前为中文全角标点，点左下角「切英符」切换英文符号</string>
-    <string name="hint_en_sym">当前为英文半角符号，点左下角「切中符」切换中文标点</string>
+    <string name="hint_default">菜单切换中英文 · 英文 ⇧ 锁定大写 · 左侧手机扫码</string>
+    <string name="hint_cn_sym">当前为中文全角标点，按菜单或「全/半」切换英文符号</string>
+    <string name="hint_en_sym">当前为英文半角符号，按菜单或「全/半」切换中文标点</string>
 
 
     <string name="settings_title">大屏极简输入法 (SonyTV-IME)</string>
