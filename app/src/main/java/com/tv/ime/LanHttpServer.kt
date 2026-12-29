@@ -1,4 +1,4 @@
-package com.tvime
+package com.tv.ime
 
 import java.io.BufferedReader
 import java.io.InputStreamReader

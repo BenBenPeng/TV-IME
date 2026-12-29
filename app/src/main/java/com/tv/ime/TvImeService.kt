@@ -1,4 +1,4 @@
-package com.tvime
+package com.tv.ime
 
 import android.graphics.Color
 import android.graphics.Typeface

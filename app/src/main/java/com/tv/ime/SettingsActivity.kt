@@ -1,4 +1,4 @@
-package com.tvime
+package com.tv.ime
 
 import android.app.Activity
 import android.content.Intent

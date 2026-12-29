@@ -4,11 +4,11 @@ plugins {
 }
 
 android {
-    namespace = "com.tvime"
+    namespace = "com.tv.ime"
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "com.tvime"
+        applicationId = "com.tv.ime"
         minSdk = 21
         targetSdk = 34
         versionCode = 13

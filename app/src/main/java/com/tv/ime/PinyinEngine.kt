@@ -1,4 +1,4 @@
-package com.tvime
+package com.tv.ime
 
 import android.content.Context
 import java.io.BufferedReader

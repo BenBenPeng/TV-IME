@@ -62,8 +62,8 @@ flowchart LR
 
 ```bash
 adb install -r TV-IME-1.0.1.apk
-adb shell ime enable com.tvime/.TvImeService
-adb shell ime set com.tvime/.TvImeService
+adb shell ime enable com.tv.ime/.TvImeService
+adb shell ime set com.tv.ime/.TvImeService
 ```
 
 > You can also sideload the APK via USB drive, then enable **大屏极简输入法** under **Settings → System → Keyboard**.
