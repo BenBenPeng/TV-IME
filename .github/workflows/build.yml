@@ -12,6 +12,9 @@ on:
 permissions:
   contents: write
 
+env:
+  PUBLISH_103: ${{ github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, 'Release TV-IME 1.0.3') }}
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -31,6 +34,17 @@ jobs:
         with:
           gradle-version: "8.7"
 
+      - name: 安装 NDK 和 CMake
+        run: sdkmanager "ndk;26.3.11579264" "cmake;3.22.1"
+
+      - name: 验证本地整句拼音引擎
+        run: |
+          g++ -std=c++14 -O2 -DNDEBUG -Iapp/src/main/cpp/google-pinyin/include app/src/main/cpp/google-pinyin/share/*.cpp tests/google_pinyin_smoke.cpp -o /tmp/pinyin-smoke
+          /tmp/pinyin-smoke app/src/main/assets/google_pinyin.dat /tmp/tvime-smoke-user.dat
+          g++ -std=c++14 -O2 -DNDEBUG -shared -fPIC -I"$JAVA_HOME/include" -I"$JAVA_HOME/include/linux" -Iapp/src/main/cpp/google-pinyin/include app/src/main/cpp/google_pinyin_jni.cpp app/src/main/cpp/google-pinyin/share/*.cpp -o /tmp/libtvime_pinyin.so -pthread
+          javac -d /tmp/tvime-jni-test tests/GooglePinyinDecoder.java
+          java -cp /tmp/tvime-jni-test com.tv.ime.GooglePinyinDecoder /tmp/libtvime_pinyin.so "$PWD/app/src/main/assets/google_pinyin.dat" /tmp/tvime-jni-user.dat
+
       - name: 编译 Release APK
         env:
           TVIME_RELEASE_KEYSTORE: ${{ secrets.TVIME_RELEASE_KEYSTORE }}
@@ -42,7 +56,7 @@ jobs:
             printf '%s' "$TVIME_RELEASE_KEYSTORE" | base64 --decode > "$TVIME_RELEASE_STORE_FILE"
             trap 'rm -f "$TVIME_RELEASE_STORE_FILE"' EXIT
             unset TVIME_RELEASE_KEYSTORE
-          elif [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+          elif [[ "$GITHUB_REF" == refs/tags/v* || "$PUBLISH_103" == true ]]; then
             echo 'Official release signing secrets are required.' >&2
             exit 1
           fi
@@ -52,10 +66,14 @@ jobs:
         run: |
           APK=app/build/outputs/apk/release/app-release.apk
           unzip -t "$APK"
-          if unzip -Z1 "$APK" | grep -E '(^lib/|assets/asr/|\.onnx$)'; then
-            echo "Unexpected native or model files" && exit 1
+          if unzip -Z1 "$APK" | grep -E '(assets/asr/|\.onnx$)'; then
+            echo "Unexpected voice/model files" && exit 1
           fi
-          test "$(stat -c %s "$APK")" -lt 5000000
+          for arch in armeabi-v7a arm64-v8a x86_64; do
+            unzip -Z1 "$APK" | grep -Fx "lib/$arch/libtvime_pinyin.so"
+          done
+          unzip -Z1 "$APK" | grep -Fx "assets/google_pinyin.dat"
+          test "$(stat -c %s "$APK")" -lt 8000000
           APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)
           "$APKSIGNER" verify --verbose --print-certs "$APK"
           AAPT="$(dirname "$APKSIGNER")/aapt"
@@ -65,6 +83,7 @@ jobs:
         run: |
           mkdir -p release-output
           VER="${GITHUB_REF_NAME:-dev}"
+          if [[ "$PUBLISH_103" == true ]]; then VER=v1.0.3; fi
           cp app/build/outputs/apk/release/app-release.apk "release-output/TV-IME-${VER#v}.apk"
           ls -lh release-output/
 
@@ -75,12 +94,15 @@ jobs:
           path: release-output/*.apk
 
       - name: 自动发布 GitHub Release（仅 Tag 触发）
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: startsWith(github.ref, 'refs/tags/v') || env.PUBLISH_103 == 'true'
         uses: softprops/action-gh-release@v2
         with:
-          name: TV极简输入法 ${{ github.ref_name }}
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || 'v1.0.3' }}
+          target_commitish: ${{ github.sha }}
+          name: TV极简输入法 ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || 'v1.0.3' }}
           body: |
-            正式版：遥控器操作、离线中文拼音与英文、全角/半角符号、扫码跨屏输入（16888）。
+            1.0.3：新增 Google AOSP 拼音引擎及约 1 MB 离线词库（Apache 2.0），支持整句连拼、首字母简拼、候选词与本地词频学习。
+            保留原影视与常用词库作为精确匹配和回退，保持原有遥控器布局、扫码输入（16888）。
             新开启键盘默认英文小写。中/英按键高亮当前语言；中文键帽大写，英文默认小写，长按可单次输入大写。英文数字区使用小数点。
             极简轻量，不含语音模块。包名统一为 com.tv.ime。1.0.1 的 com.tv.ime 用户可直接覆盖升级；从更早旧包名迁移需卸载旧版并重新启用。
           files: release-output/*.apk

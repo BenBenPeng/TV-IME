@@ -24,6 +24,12 @@
 
 ---
 
+## 1.0.3 更新
+
+- 新增 Google AOSP 离线拼音引擎及约 1 MB 词库，支持整句连拼、首字母简拼和本地词频学习。
+- 保留原影视词库、遥控器布局和扫码；无语音模块，完全离线解码。
+- [原 Google Apache 2.0 许可证](app/src/main/assets/licenses/google-pinyin-NOTICE.txt)。
+
 ## 核心特性
 
 | 功能模块 | 说明 |
@@ -61,7 +67,7 @@ flowchart LR
 2. 通过 ADB 安装并启用：
 
 ```bash
-adb install -r TV-IME-1.0.2.apk
+adb install -r TV-IME-1.0.3.apk
 adb shell ime enable com.tv.ime/.TvImeService
 adb shell ime set com.tv.ime/.TvImeService
 ```

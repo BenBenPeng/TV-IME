@@ -61,7 +61,7 @@ flowchart LR
 2. Install and enable via ADB:
 
 ```bash
-adb install -r TV-IME-1.0.2.apk
+adb install -r TV-IME-1.0.3.apk
 adb shell ime enable com.tv.ime/.TvImeService
 adb shell ime set com.tv.ime/.TvImeService
 ```
@@ -93,3 +93,6 @@ Released under the [MIT License](LICENSE).
 
 
 基于 [SonyTV-IME](https://github.com/alexfan0323-spec/SonyTV-IME)（MIT）改造，保留原作者版权与协议。
+
+## 1.0.3 update
+Google AOSP offline PinyinIME decoder and ~1 MB dictionary, sentence prediction, initials and local learning. Existing movie dictionary and remote keyboard retained.
