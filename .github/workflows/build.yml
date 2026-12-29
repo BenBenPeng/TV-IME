@@ -32,7 +32,21 @@ jobs:
           gradle-version: "8.7"
 
       - name: 编译 Release APK
-        run: gradle :app:assembleRelease --no-daemon --stacktrace
+        env:
+          TVIME_RELEASE_KEYSTORE: ${{ secrets.TVIME_RELEASE_KEYSTORE }}
+          TVIME_RELEASE_PASSWORD: ${{ secrets.TVIME_RELEASE_PASSWORD }}
+        run: |
+          if [ -n "$TVIME_RELEASE_KEYSTORE" ] && [ -n "$TVIME_RELEASE_PASSWORD" ]; then
+            umask 077
+            export TVIME_RELEASE_STORE_FILE="$RUNNER_TEMP/tvime-release.p12"
+            printf '%s' "$TVIME_RELEASE_KEYSTORE" | base64 --decode > "$TVIME_RELEASE_STORE_FILE"
+            trap 'rm -f "$TVIME_RELEASE_STORE_FILE"' EXIT
+            unset TVIME_RELEASE_KEYSTORE
+          elif [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            echo 'Official release signing secrets are required.' >&2
+            exit 1
+          fi
+          gradle :app:assembleRelease --no-daemon --stacktrace
 
       - name: 验证轻量 APK
         run: |
@@ -42,12 +56,14 @@ jobs:
             echo "Unexpected native or model files" && exit 1
           fi
           test "$(stat -c %s "$APK")" -lt 5000000
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)
+          "$APKSIGNER" verify --verbose --print-certs "$APK"
 
       - name: 重命名产物
         run: |
           mkdir -p release-output
           VER="${GITHUB_REF_NAME:-dev}"
-          cp app/build/outputs/apk/release/app-release.apk "release-output/SonyTV-IME-${VER}.apk"
+          cp app/build/outputs/apk/release/app-release.apk "release-output/TV极简输入法-${VER#v}.apk"
           ls -lh release-output/
 
       - name: 上传 APK 产物 (Artifact)
@@ -60,4 +76,9 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
+          name: TV极简输入法 ${{ github.ref_name }}
+          body: |
+            正式版：遥控器操作、离线中文拼音与英文、全角/半角符号、扫码跨屏输入（16888）。
+            中/英按键高亮当前语言，英文数字区使用小数点。
+            极简轻量，不含语音模块。首次从旧测试版迁移需卸载旧版；后续正式版本使用固定签名。
           files: release-output/*.apk

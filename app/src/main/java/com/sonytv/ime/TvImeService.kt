@@ -5,6 +5,10 @@ import android.graphics.Typeface
 import android.inputmethodservice.InputMethodService
 import android.os.Handler
 import android.os.Looper
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.style.ForegroundColorSpan
+import android.text.style.RelativeSizeSpan
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.KeyEvent
@@ -20,7 +24,7 @@ import android.widget.TextView
 import java.util.Locale
 
 /**
- * 大屏极简电视输入法核心服务（v1.1.6）：
+ * 大屏极简电视输入法核心服务（v1.0）：
  * - 紧凑 1/3 屏高度布局 + 完整遥控器方向键接管
  * - 离线中文拼音：支持多字连续全拼动态切分 + 首字母简拼联想 + 高频影视/日常词库
  * - 独立「中文符号」与「英文符号」模式，顶部状态栏清晰标识
@@ -516,7 +520,7 @@ class TvImeService : InputMethodService() {
         val chinesePunctuation = if (isSymbolMode) isChineseSymbol else isChineseMode
         val numberRows = listOf(
             listOf("1", "2", "3"), listOf("4", "5", "6"), listOf("7", "8", "9"),
-            if (chinesePunctuation) listOf("，", "0", "。") else listOf(".com", "0", "@")
+            if (chinesePunctuation) listOf("，", "0", "。") else listOf(".", "0", "@")
         ).map { row -> row.map { KeySpec(it) } }
         val left = func("←", "LEFT")
         val right = func("→", "RIGHT")
@@ -588,6 +592,14 @@ class TvImeService : InputMethodService() {
                 curCol = col
                 showUppercase(spec)
                 true
+            }
+        }
+        if (spec.action == "LANG") {
+            val active = if (isChineseMode) 0 else 2
+            button.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+            button.text = SpannableString("中/英").apply {
+                setSpan(ForegroundColorSpan(Color.parseColor("#FDE047")), active, active + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                setSpan(RelativeSizeSpan(1.28f), active, active + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             }
         }
         if (spec.action == "SHIFT" && isCapsLocked) button.setTextColor(Color.parseColor("#FDE047"))

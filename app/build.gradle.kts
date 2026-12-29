@@ -11,9 +11,23 @@ android {
         applicationId = "com.sonytv.ime"
         minSdk = 21
         targetSdk = 34
-        versionCode = 10
-        versionName = "1.1.7"
+        versionCode = 11
+        versionName = "1.0"
 
+    }
+
+    val releaseKeystore = System.getenv("TVIME_RELEASE_STORE_FILE")
+    val releasePassword = System.getenv("TVIME_RELEASE_PASSWORD")
+    signingConfigs {
+        if (!releaseKeystore.isNullOrBlank() && !releasePassword.isNullOrBlank()) {
+            create("official") {
+                storeFile = file(releaseKeystore)
+                storeType = "PKCS12"
+                storePassword = releasePassword
+                keyAlias = "tvime"
+                keyPassword = releasePassword
+            }
+        }
     }
 
     buildTypes {
@@ -23,7 +37,7 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("official") ?: signingConfigs.getByName("debug")
         }
     }
 

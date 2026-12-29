@@ -1,12 +1,12 @@
-# SonyTV-IME (Minimalist Android TV Input Method)
+# TV极简输入法 (TV Minimal IME)
 
 <p align="center">
   <a href="README.md">简体中文</a> | <b>English</b>
 </p>
 
-[![Release](https://img.shields.io/github/v/release/alexfan0323-spec/SonyTV-IME?color=2563eb&label=Release)](https://github.com/alexfan0323-spec/SonyTV-IME/releases)
-[![Downloads](https://img.shields.io/github/downloads/alexfan0323-spec/SonyTV-IME/total?color=059669&label=Downloads)](https://github.com/alexfan0323-spec/SonyTV-IME/releases)
-[![Build](https://img.shields.io/github/actions/workflow/status/alexfan0323-spec/SonyTV-IME/build.yml?label=Build)](https://github.com/alexfan0323-spec/SonyTV-IME/actions)
+[![Release](https://img.shields.io/github/v/release/BenBenPeng/SonyTV-IME?color=2563eb&label=Release)](https://github.com/BenBenPeng/SonyTV-IME/releases)
+[![Downloads](https://img.shields.io/github/downloads/BenBenPeng/SonyTV-IME/total?color=059669&label=Downloads)](https://github.com/BenBenPeng/SonyTV-IME/releases)
+[![Build](https://img.shields.io/github/actions/workflow/status/BenBenPeng/SonyTV-IME/build.yml?label=Build)](https://github.com/BenBenPeng/SonyTV-IME/actions)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/Platform-Android%20TV%205.0%2B-orange.svg)](#installation--setup-adb)
 
@@ -57,11 +57,11 @@ flowchart LR
 
 ## Installation & Setup (ADB)
 
-1. Download the latest `SonyTV-IME-v*.apk` from the [**Releases page**](https://github.com/alexfan0323-spec/SonyTV-IME/releases/latest).
+1. Download the latest `TV极简输入法-*.apk` from the [**Releases page**](https://github.com/BenBenPeng/SonyTV-IME/releases/latest).
 2. Install and enable via ADB:
 
 ```bash
-adb install -r SonyTV-IME-v1.1.0.apk
+adb install -r TV极简输入法-1.0.apk
 adb shell ime enable com.sonytv.ime/.TvImeService
 adb shell ime set com.sonytv.ime/.TvImeService
 ```
@@ -83,10 +83,13 @@ adb shell ime set com.sonytv.ime/.TvImeService
 No local Android SDK required—[.github/workflows/build.yml](.github/workflows/build.yml) handles everything:
 1. Fork this repository and push to `main`, or trigger **Run workflow** in the **Actions** tab;
 2. GitHub Actions builds the lightweight APK directly;
-3. Push a `v*` tag (e.g. `git tag v1.1.0 && git push origin v1.1.0`) to automatically publish a GitHub Release with the APK attached.
+3. Push a `v*` tag (e.g. `git tag v1.0 && git push origin v1.0`) to automatically publish a GitHub Release with the APK attached.
 
 ---
 
 ## License
 
 Released under the [MIT License](LICENSE).
+
+
+基于 [SonyTV-IME](https://github.com/alexfan0323-spec/SonyTV-IME)（MIT）改造，保留原作者版权与协议。
