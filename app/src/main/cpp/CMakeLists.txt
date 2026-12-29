@@ -1,8 +1,0 @@
-cmake_minimum_required(VERSION 3.22.1)
-project(tvime_pinyin LANGUAGES CXX)
-file(GLOB ENGINE_SOURCES CONFIGURE_DEPENDS google-pinyin/share/*.cpp)
-add_library(tvime_pinyin SHARED google_pinyin_jni.cpp ${ENGINE_SOURCES})
-target_include_directories(tvime_pinyin PRIVATE google-pinyin/include)
-target_compile_features(tvime_pinyin PRIVATE cxx_std_14)
-target_compile_definitions(tvime_pinyin PRIVATE NDEBUG)
-target_compile_options(tvime_pinyin PRIVATE -Wno-format -Wno-deprecated-declarations)

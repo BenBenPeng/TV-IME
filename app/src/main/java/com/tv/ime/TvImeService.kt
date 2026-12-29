@@ -177,7 +177,6 @@ class TvImeService : InputMethodService() {
     override fun onDestroy() {
         cancelPendingLetter()
         dismissUppercase()
-        if (::pinyinEngine.isInitialized) pinyinEngine.close()
         httpServer?.stop()
         httpServer = null
         super.onDestroy()
@@ -730,7 +729,6 @@ class TvImeService : InputMethodService() {
 
     /** 提交候选词并按消费长度裁剪剩余拼音，支持多字连续批量拼字 */
     private fun commitCandidate(item: PinyinEngine.Candidate) {
-        pinyinEngine.recordSelection(composing.toString(), item)
         currentInputConnection?.commitText(item.text, 1)
         val consumed = item.consumedLen.coerceIn(0, composing.length)
         composing.delete(0, consumed)

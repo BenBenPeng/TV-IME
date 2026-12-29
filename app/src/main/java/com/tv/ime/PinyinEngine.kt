@@ -17,11 +17,6 @@ class PinyinEngine(context: Context) {
         val consumedLen: Int
     )
 
-    private val google = GooglePinyinDecoder(context)
-
-    fun close() = google.close()
-    fun recordSelection(pinyin: String, candidate: Candidate) = google.learn(pinyin, candidate.text, candidate.consumedLen)
-
     private val exactMap = HashMap<String, MutableList<String>>(4096)
     private val initialsMap = HashMap<String, MutableList<String>>(2048)
     private val singleSyllables = HashSet<String>(512)
@@ -102,10 +97,6 @@ class PinyinEngine(context: Context) {
     /** 格式化顶部显示的切分拼音（如 huang'yan） */
     fun formatComposing(pinyin: String): String {
         if (pinyin.length <= 1) return pinyin
-        google.search(pinyin)?.let { decoded ->
-            val used = decoded.formatted.count { it != '\'' }
-            if (used in 1..pinyin.length) return decoded.formatted + pinyin.substring(used)
-        }
         if (pinyin in singleSyllables) return pinyin
         val segs = segment(pinyin)
         return if (segs.size > 1) segs.joinToString("'") else pinyin
@@ -126,12 +117,7 @@ class PinyinEngine(context: Context) {
             }
         }
 
-        // 原影视词库精确匹配优先，谷歌整句与简拼候选随后，旧引擎兜底。
-        exactMap[q]?.filter { it.length > 1 }?.forEach { addCandidate(it, q.length) }
-        val nativeResult = google.search(q)
-        nativeResult?.entries?.firstOrNull()?.let { addCandidate(it.text, it.consumed) }
-        initialsMap[q]?.take(4)?.forEach { addCandidate(it, q.length) }
-        nativeResult?.entries?.forEach { addCandidate(it.text, it.consumed) }
+        // 1. 整串精确匹配（全拼词组或单音节）
         exactMap[q]?.forEach { addCandidate(it, q.length) }
 
         // 2. 整串首字母简拼匹配（如 hy -> 谎言/欢迎, wm -> 我们/完美）
@@ -154,7 +140,7 @@ class PinyinEngine(context: Context) {
                     break
                 }
             }
-            if (nativeResult == null && allValid && combined.length >= 2) {
+            if (allValid && combined.length >= 2) {
                 addCandidate(combined.toString(), q.length)
             }
 
