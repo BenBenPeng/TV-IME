@@ -82,7 +82,7 @@ class TvImeService : InputMethodService() {
     }
 
     private fun showUppercase(spec: KeySpec) {
-        if (!isLetter(spec)) return
+        if (!isLetter(spec) || isChineseMode) return
         val overlay = keyboardOverlay ?: return
         val anchor = keyButtons[curRow][curCol] ?: return
         dismissUppercase()
@@ -306,7 +306,9 @@ class TvImeService : InputMethodService() {
             if (pendingConfirmCode != null) return true
             val spec = if (!inCandidateBar) keySpecs[curRow][curCol] else null
             if (spec != null && isLetter(spec)) {
-                if (event.repeatCount == 0) startLetterPress(spec, keyCode)
+                if (event.repeatCount == 0) {
+                    if (isChineseMode) handleKeyPress(spec) else startLetterPress(spec, keyCode)
+                }
                 return true
             }
             // Shift is a toggle, not a repeatable key.
@@ -577,7 +579,7 @@ class TvImeService : InputMethodService() {
     }
 
     private fun makeGridKey(spec: KeySpec, row: Int, col: Int): Button {
-        val label = if (isLetter(spec) && !isCapsLocked) spec.label.lowercase(Locale.ROOT) else spec.label
+        val label = if (isLetter(spec) && !isChineseMode && !isCapsLocked) spec.label.lowercase(Locale.ROOT) else spec.label
         val button = createKeyButton(label, spec.isFunc) {
             inCandidateBar = false
             curRow = row
@@ -585,7 +587,7 @@ class TvImeService : InputMethodService() {
             updateCursorHighlight()
             handleKeyPress(spec)
         }
-        if (isLetter(spec)) {
+        if (isLetter(spec) && !isChineseMode) {
             button.setOnLongClickListener {
                 inCandidateBar = false
                 curRow = row

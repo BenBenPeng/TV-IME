@@ -63,7 +63,7 @@ jobs:
         run: |
           mkdir -p release-output
           VER="${GITHUB_REF_NAME:-dev}"
-          cp app/build/outputs/apk/release/app-release.apk "release-output/TV极简输入法-${VER#v}.apk"
+          cp app/build/outputs/apk/release/app-release.apk "release-output/TV-IME-${VER#v}.apk"
           ls -lh release-output/
 
       - name: 上传 APK 产物 (Artifact)
@@ -79,6 +79,6 @@ jobs:
           name: TV极简输入法 ${{ github.ref_name }}
           body: |
             正式版：遥控器操作、离线中文拼音与英文、全角/半角符号、扫码跨屏输入（16888）。
-            中/英按键高亮当前语言，英文数字区使用小数点。
+            中/英按键高亮当前语言；中文键帽大写，英文默认小写，长按可单次输入大写。英文数字区使用小数点。
             极简轻量，不含语音模块。首次从旧测试版迁移需卸载旧版；后续正式版本使用固定签名。
           files: release-output/*.apk
