@@ -4,7 +4,7 @@
   <!-- 左侧：手机扫码网页预览 -->
   <rect x="40" y="28" width="380" height="384" rx="22" fill="#1e293b" stroke="#334155" stroke-width="2"/>
   <text x="68" y="72" fill="#f8fafc" font-family="-apple-system,PingFang SC,sans-serif" font-size="22" font-weight="700">📺 电视跨屏输入</text>
-  <text x="68" y="98" fill="#94a3b8" font-family="-apple-system,PingFang SC,sans-serif" font-size="13">支持手机打字、粘贴长网址，或手机键盘语音输入</text>
+  <text x="68" y="98" fill="#94a3b8" font-family="-apple-system,PingFang SC,sans-serif" font-size="13">支持手机打字、粘贴长网址</text>
   <rect x="68" y="116" width="324" height="96" rx="12" fill="#0f172a" stroke="#3b82f6" stroke-width="1.5"/>
   <text x="84" y="150" fill="#e2e8f0" font-family="-apple-system,PingFang SC,sans-serif" font-size="16">我要看流浪地球2 4K 蓝光|</text>
 
@@ -27,9 +27,9 @@
   <!-- 右侧：核心特性卡片 -->
   <g font-family="-apple-system,PingFang SC,sans-serif">
     <rect x="456" y="28" width="464" height="114" rx="16" fill="#1e293b" stroke="#334155"/>
-    <text x="484" y="64" fill="#60a5fa" font-size="19" font-weight="700">🎤 离线中英双语流式语音</text>
-    <text x="484" y="94" fill="#cbd5e1" font-size="14">内置 Sherpa-ONNX 轻量 Zipformer 双语模型，纯本地识别</text>
-    <text x="484" y="118" fill="#94a3b8" font-size="13">中英文混说实时上屏 · 零外网依赖 · 不抢遥控器系统语音键</text>
+    <text x="484" y="64" fill="#60a5fa" font-size="19" font-weight="700">Shift 大写锁定</text>
+    <text x="484" y="94" fill="#cbd5e1" font-size="14">按 Shift 锁定大写，再按恢复小写</text>
+    <text x="484" y="118" fill="#94a3b8" font-size="13">遥控器菜单键切换中英文或全角半角</text>
 
     <rect x="456" y="162" width="464" height="114" rx="16" fill="#1e293b" stroke="#334155"/>
     <text x="484" y="198" fill="#34d399" font-size="19" font-weight="700">⌨️ 动态拼音切分 + 首字母简拼</text>
@@ -38,7 +38,7 @@
 
     <rect x="456" y="296" width="464" height="116" rx="16" fill="#1e293b" stroke="#334155"/>
     <text x="484" y="332" fill="#fbbf24" font-size="19" font-weight="700">📱 局域网免 App 扫码 + 中英符号分离</text>
-    <text x="484" y="362" fill="#cbd5e1" font-size="14">微信 / 相机扫码秒开输入页，粘贴长链接、语音输入零延迟</text>
+    <text x="484" y="362" fill="#cbd5e1" font-size="14">微信 / 相机扫码秒开输入页，粘贴长链接、实时输入</text>
     <text x="484" y="386" fill="#94a3b8" font-size="13">独立「中文符号」与「英文符号」面板 · 1/3 屏紧凑高度不挡片</text>
   </g>
 </svg>

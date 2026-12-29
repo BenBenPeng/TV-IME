@@ -11,12 +11,9 @@ android {
         applicationId = "com.sonytv.ime"
         minSdk = 21
         targetSdk = 34
-        versionCode = 6
-        versionName = "1.1.3"
+        versionCode = 7
+        versionName = "1.1.4"
 
-        ndk {
-            abiFilters += listOf("armeabi-v7a", "arm64-v8a")
-        }
     }
 
     buildTypes {
@@ -40,11 +37,10 @@ android {
     }
 
     androidResources {
-        noCompress += listOf("onnx", "txt")
+        noCompress += listOf("txt")
     }
 }
 
 dependencies {
     implementation("com.google.zxing:core:3.5.3")
-    implementation(fileTree(mapOf("dir" to "libs", "include" to listOf("*.aar", "*.jar"))))
 }

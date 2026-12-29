@@ -20,18 +20,17 @@ import android.widget.TextView
 import java.util.Locale
 
 /**
- * 大屏极简电视输入法核心服务（v1.1.0）：
+ * 大屏极简电视输入法核心服务（v1.1.4）：
  * - 紧凑 1/3 屏高度布局 + 完整遥控器方向键接管
  * - 离线中文拼音：支持多字连续全拼动态切分 + 首字母简拼联想 + 高频影视/日常词库
  * - 独立「中文符号」与「英文符号」模式，顶部状态栏清晰标识
- * - 原生键盘「语音」按钮：集成 Sherpa-ONNX 离线中英双语流式实时识别
+ * - Shift 大写锁定、菜单键语言切换与字母长按
  * - 左侧常驻局域网手机扫码跨屏输入
  */
 class TvImeService : InputMethodService() {
 
     private val mainHandler = Handler(Looper.getMainLooper())
     private lateinit var pinyinEngine: PinyinEngine
-    private lateinit var voiceRecognizer: VoiceRecognizer
     private var httpServer: LanHttpServer? = null
 
     private val composing = StringBuilder()
@@ -39,9 +38,7 @@ class TvImeService : InputMethodService() {
     private var isSymbolMode = false
     private var isChineseSymbol = Locale.getDefault().language.startsWith("zh")
 
-    // 语音识别实时状态
-    private var voiceStatusText: String? = null
-    private var voicePartialText: String? = null
+    private var isCapsLocked = false
 
     private var tvComposing: TextView? = null
     private var candidateRow: LinearLayout? = null
@@ -52,7 +49,6 @@ class TvImeService : InputMethodService() {
     private var rightGridContainer: LinearLayout? = null
     private var btnLangToggle: Button? = null
     private var btnSymbolToggle: Button? = null
-    private var btnVoiceKey: Button? = null
     private var keyboardOverlay: FrameLayout? = null
     private var uppercaseButton: Button? = null
     private var uppercaseLetter: String? = null
@@ -164,7 +160,6 @@ class TvImeService : InputMethodService() {
     override fun onCreate() {
         super.onCreate()
         pinyinEngine = PinyinEngine(this)
-        voiceRecognizer = VoiceRecognizer(this).also { it.preloadAsync() }
         httpServer = LanHttpServer(
             port = LanHttpServer.DEFAULT_PORT,
             onCommitText = { text ->
@@ -179,7 +174,6 @@ class TvImeService : InputMethodService() {
     override fun onDestroy() {
         cancelPendingLetter()
         dismissUppercase()
-        voiceRecognizer.release()
         httpServer?.stop()
         httpServer = null
         super.onDestroy()
@@ -257,7 +251,6 @@ class TvImeService : InputMethodService() {
         super.onStartInputView(info, restarting)
         cancelPendingLetter()
         dismissUppercase()
-        stopVoiceIfActive()
         inCandidateBar = false
         curRow = 0
         curCol = 0
@@ -269,7 +262,6 @@ class TvImeService : InputMethodService() {
     override fun onFinishInputView(finishingInput: Boolean) {
         cancelPendingLetter()
         dismissUppercase()
-        stopVoiceIfActive()
         clearComposing()
         super.onFinishInputView(finishingInput)
     }
@@ -312,6 +304,8 @@ class TvImeService : InputMethodService() {
                 if (event.repeatCount == 0) startLetterPress(spec, keyCode)
                 return true
             }
+            // Shift is a toggle, not a repeatable key.
+            if (spec?.action == "SHIFT" && event.repeatCount > 0) return true
             // Non-letter keys retain their existing immediate activation.
             activateCurrent()
             return true
@@ -340,7 +334,6 @@ class TvImeService : InputMethodService() {
             }
             KeyEvent.KEYCODE_BACK -> {
                 when {
-                    voiceRecognizer.isListening() -> stopVoiceIfActive()
                     composing.isNotEmpty() -> deleteOneChar()
                     isSymbolMode -> {
                         isSymbolMode = false
@@ -512,7 +505,7 @@ class TvImeService : InputMethodService() {
                 listOf("H", "I", "J", "K", "L", "M", "N").map { KeySpec(it) } + KeySpec("⏎", isFunc = true, action = "ENTER"),
                 listOf("O", "P", "Q", "R", "S", "T").map { KeySpec(it) } + listOf(
                     KeySpec(getString(R.string.key_clear), isFunc = true, action = "CLEAR"),
-                    KeySpec(getString(R.string.key_hide), isFunc = true, action = "HIDE")
+                    KeySpec("Shift", isFunc = true, action = "SHIFT")
                 ),
                 listOf(KeySpec(getString(if (isChineseMode) R.string.key_lang_cn else R.string.key_lang_en), isFunc = true, action = "LANG")) +
                     listOf("U", "V", "W", "X", "Y", "Z").map { KeySpec(it) } +
@@ -553,8 +546,8 @@ class TvImeService : InputMethodService() {
                 }
             }
             for ((cIdx, spec) in row.withIndex()) {
-                // Keep uppercase KeySpec values for input logic; only change the displayed label.
-                val label = if (isLetter(spec)) spec.label.lowercase(Locale.ROOT) else spec.label
+                // Keep uppercase KeySpec values for long press and input logic.
+                val label = if (isLetter(spec) && !isCapsLocked) spec.label.lowercase(Locale.ROOT) else spec.label
                 val btn = createKeyButton(label, spec.isFunc) {
                     inCandidateBar = false
                     curRow = rIdx
@@ -574,6 +567,7 @@ class TvImeService : InputMethodService() {
                 keyButtons[rIdx][cIdx] = btn
                 keySpecs[rIdx][cIdx] = spec
                 if (spec.action == "LANG") btnLangToggle = btn
+                if (spec.action == "SHIFT" && isCapsLocked) btn.setTextColor(Color.parseColor("#FDE047"))
                 rowLayout.addView(btn)
             }
             container.addView(rowLayout)
@@ -591,7 +585,7 @@ class TvImeService : InputMethodService() {
         val rows = listOf(
             listOf(KeySpec("1"), KeySpec("2"), KeySpec("3"), KeySpec(getString(R.string.key_sym), isFunc = true, action = "SYM")),
             listOf(KeySpec("4"), KeySpec("5"), KeySpec("6"), KeySpec("@")),
-            listOf(KeySpec("7"), KeySpec("8"), KeySpec("9"), KeySpec(getString(R.string.key_voice), isFunc = true, action = "VOICE")),
+            listOf(KeySpec("7"), KeySpec("8"), KeySpec("9"), KeySpec(getString(R.string.key_hide), isFunc = true, action = "HIDE")),
             listOf(
                 KeySpec("←", isFunc = true, action = "LEFT"),
                 KeySpec("→", isFunc = true, action = "RIGHT"),
@@ -622,7 +616,6 @@ class TvImeService : InputMethodService() {
                 keyButtons[rIdx][cIdx] = btn
                 keySpecs[rIdx][cIdx] = spec
                 if (spec.action == "SYM") btnSymbolToggle = btn
-                if (spec.action == "VOICE") btnVoiceKey = btn
                 rowLayout.addView(btn)
             }
             container.addView(rowLayout)
@@ -651,12 +644,15 @@ class TvImeService : InputMethodService() {
     private fun handleKeyPress(spec: KeySpec) {
         if (uppercaseLetter != null) dismissUppercase()
         when (spec.action) {
-            "VOICE" -> toggleVoiceInput()
+            "SHIFT" -> {
+                if (composing.isNotEmpty()) commitFullText(composing.toString())
+                isCapsLocked = !isCapsLocked
+                renderMiddleKeys()
+                updateTopBar()
+            }
             "BS" -> deleteOneChar()
             "ENTER" -> {
-                if (voiceRecognizer.isListening()) {
-                    voiceRecognizer.stop()
-                } else if (composing.isNotEmpty()) {
+                if (composing.isNotEmpty()) {
                     val top = pinyinEngine.query(composing.toString(), 1).firstOrNull()
                     if (top != null) commitCandidate(top) else commitFullText(composing.toString())
                 } else {
@@ -664,12 +660,10 @@ class TvImeService : InputMethodService() {
                 }
             }
             "CLEAR" -> {
-                stopVoiceIfActive()
                 clearComposing()
                 clearEditorText()
             }
             "HIDE" -> {
-                stopVoiceIfActive()
                 requestHideSelf(0)
             }
             "LANG" -> {
@@ -677,6 +671,8 @@ class TvImeService : InputMethodService() {
                     commitFullText(composing.toString())
                 }
                 isChineseMode = !isChineseMode
+                isCapsLocked = false
+                renderMiddleKeys()
                 btnLangToggle?.text = getString(if (isChineseMode) R.string.key_lang_cn else R.string.key_lang_en)
                 updateTopBar()
             }
@@ -706,81 +702,18 @@ class TvImeService : InputMethodService() {
             "RIGHT" -> sendDownUpKeyEvents(KeyEvent.KEYCODE_DPAD_RIGHT)
             else -> {
                 val ch = spec.label
-                if (isChineseMode && !isSymbolMode && ch.length == 1 && ch[0] in 'A'..'Z') {
-                    voiceStatusText = null
-                    voicePartialText = null
+                if (isChineseMode && !isCapsLocked && isLetter(spec)) {
                     composing.append(ch[0].lowercaseChar())
                     updateTopBar()
                 } else {
                     if (composing.isNotEmpty()) {
                         commitFullText(composing.toString())
                     }
-                    val out = if (ch.length == 1 && ch[0] in 'A'..'Z') ch.lowercase() else ch
+                    val out = if (isLetter(spec) && !isCapsLocked) ch.lowercase(Locale.ROOT) else ch
                     currentInputConnection?.commitText(out, 1)
                 }
             }
         }
-    }
-
-    private fun toggleVoiceInput() {
-        if (voiceRecognizer.isListening()) {
-            voiceRecognizer.stop()
-            return
-        }
-        if (composing.isNotEmpty()) {
-            commitFullText(composing.toString())
-        }
-        voiceStatusText = getString(R.string.voice_prompt)
-        voicePartialText = ""
-        updateVoiceButtonUi(active = true)
-        updateTopBar()
-
-        voiceRecognizer.start(
-            onPartial = { partial ->
-                mainHandler.post {
-                    voicePartialText = partial
-                    updateTopBar()
-                }
-            },
-            onFinal = { finalText ->
-                mainHandler.post {
-                    updateVoiceButtonUi(active = false)
-                    voicePartialText = null
-                    if (finalText.isNotEmpty()) {
-                        currentInputConnection?.commitText(finalText, 1)
-                        voiceStatusText = getString(R.string.voice_committed, finalText)
-                    } else {
-                        voiceStatusText = getString(R.string.voice_empty)
-                    }
-                    updateTopBar()
-                }
-            },
-            onError = { err ->
-                mainHandler.post {
-                    updateVoiceButtonUi(active = false)
-                    voicePartialText = null
-                    voiceStatusText = err
-                    updateTopBar()
-                }
-            }
-        )
-    }
-
-    private fun stopVoiceIfActive() {
-        if (voiceRecognizer.isListening()) {
-            voiceRecognizer.stop()
-        }
-        updateVoiceButtonUi(active = false)
-        voiceStatusText = null
-        voicePartialText = null
-    }
-
-    private fun updateVoiceButtonUi(active: Boolean) {
-        btnVoiceKey?.apply {
-            text = getString(if (active) R.string.key_stop else R.string.key_voice)
-            setBackgroundResource(if (active) R.drawable.key_voice_active_bg else R.drawable.key_func_bg)
-        }
-        updateCursorHighlight()
     }
 
     private fun deleteOneChar() {
@@ -871,29 +804,17 @@ class TvImeService : InputMethodService() {
         candButtons.clear()
         candItems.clear()
 
-        // 优先展示实时语音识别状态与结果
-        if (voiceRecognizer.isListening()) {
-            tvComposing?.text = getString(R.string.voice_listening_badge)
-            val live = TextView(this).apply {
-                text = if (!voicePartialText.isNullOrEmpty()) voicePartialText else (voiceStatusText ?: getString(R.string.voice_prompt))
-                setTextColor(Color.parseColor("#FDE047"))
-                setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
-                typeface = Typeface.DEFAULT_BOLD
-            }
-            row.addView(live)
-            return
-        }
-
         if (composing.isEmpty()) {
             tvComposing?.text = getString(
                 when {
                     isSymbolMode && isChineseSymbol -> R.string.mode_cn_sym
                     isSymbolMode && !isChineseSymbol -> R.string.mode_en_sym
+                    isCapsLocked -> R.string.mode_caps
                     isChineseMode -> R.string.mode_cn_pinyin
                     else -> R.string.mode_en
                 }
             )
-            val hintText = voiceStatusText ?: getString(
+            val hintText = getString(
                 when {
                     isSymbolMode && isChineseSymbol -> R.string.hint_cn_sym
                     isSymbolMode && !isChineseSymbol -> R.string.hint_en_sym

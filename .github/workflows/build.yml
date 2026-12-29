@@ -2,7 +2,7 @@ name: Build SonyTV-IME APK
 
 on:
   push:
-    branches: [ "main", "master" ]
+    branches: [ "main", "master", "remote-uppercase-v1.1.4-lite" ]
     paths-ignore:
       - 'README*.md'
       - 'docs/**'
@@ -26,22 +26,6 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: 下载 Sherpa-ONNX Android AAR 与中英双语离线语音模型
-        run: |
-          mkdir -p app/libs app/src/main/assets/asr /tmp/asr_dl
-          curl -fSL "https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.4/sherpa-onnx-2.0.4.aar" \
-            -o app/libs/sherpa-onnx-2.0.4.aar
-          curl -fSL "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-streaming-zipformer-small-bilingual-zh-en-2023-02-16-mobile.tar.bz2" \
-            -o /tmp/asr_dl/model.tar.bz2
-          tar -xjf /tmp/asr_dl/model.tar.bz2 -C /tmp/asr_dl
-          MODEL_DIR=$(find /tmp/asr_dl -maxdepth 1 -type d -name "sherpa-onnx-*" | head -n 1)
-          cp "$MODEL_DIR"/encoder-*.int8.onnx app/src/main/assets/asr/encoder.int8.onnx
-          cp "$MODEL_DIR"/decoder-*.onnx app/src/main/assets/asr/decoder.onnx
-          cp "$MODEL_DIR"/joiner-*.int8.onnx app/src/main/assets/asr/joiner.int8.onnx
-          cp "$MODEL_DIR"/tokens.txt app/src/main/assets/asr/tokens.txt
-          rm -rf /tmp/asr_dl
-          ls -lh app/libs/ app/src/main/assets/asr/
-
       - name: 配置 Gradle 8.7
         uses: gradle/actions/setup-gradle@v4
         with:
@@ -49,6 +33,15 @@ jobs:
 
       - name: 编译 Release APK
         run: gradle :app:assembleRelease --no-daemon --stacktrace
+
+      - name: 验证轻量 APK
+        run: |
+          APK=app/build/outputs/apk/release/app-release.apk
+          unzip -t "$APK"
+          if unzip -Z1 "$APK" | grep -E '(^lib/|assets/asr/|\.onnx$)'; then
+            echo "Unexpected native or model files" && exit 1
+          fi
+          test "$(stat -c %s "$APK")" -lt 5000000
 
       - name: 重命名产物
         run: |

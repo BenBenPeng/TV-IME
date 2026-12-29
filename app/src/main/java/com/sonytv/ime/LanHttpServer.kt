@@ -12,7 +12,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * 极轻量局域网 HTTP 服务（零外部依赖），用于手机扫码跨屏输入。
- * 支持：实时文本上屏、粘贴长链接、手机键盘语音转文字上屏、退格、清空、回车/搜索、收起键盘。
+ * 支持：实时文本上屏、粘贴长链接、退格、清空、回车/搜索、收起键盘。
  */
 class LanHttpServer(
     val port: Int = DEFAULT_PORT,
@@ -193,8 +193,8 @@ private const val MOBILE_WEB_HTML = """<!DOCTYPE html>
 <body>
   <div class="card">
     <h2 id="title">📺 电视跨屏输入</h2>
-    <div class="sub" id="sub">支持手机打字、粘贴长网址，或直接点击手机键盘语音输入</div>
-    <textarea id="input" placeholder="在这里输入或语音说话，点击发送到电视..." autofocus></textarea>
+    <div class="sub" id="sub">支持手机打字、粘贴长网址</div>
+    <textarea id="input" placeholder="在这里输入，点击发送到电视..." autofocus></textarea>
     <div class="row">
       <button class="primary" id="btnSend" onclick="sendText(false)">发送到电视</button>
       <button class="success" id="btnSendGo" onclick="sendText(true)">发送并搜索</button>
@@ -213,16 +213,16 @@ private const val MOBILE_WEB_HTML = """<!DOCTYPE html>
   const isZh = (navigator.language || '').toLowerCase().startsWith('zh');
   const i18n = isZh ? {
     docTitle: '电视跨屏输入', title: '📺 电视跨屏输入',
-    sub: '支持手机打字、粘贴长网址，或直接点击手机键盘语音输入',
-    placeholder: '在这里输入或语音说话，点击发送到电视...',
+    sub: '支持手机打字、粘贴长网址',
+    placeholder: '在这里输入，点击发送到电视...',
     send: '发送到电视', sendGo: '发送并搜索', bs: '⌫ 退格', enter: '⏎ 回车/搜索',
     clear: '清空电视框', hide: '收起电视键盘',
     empty: '请先输入内容', sent: '已发送到电视', sentGo: '已发送并触发搜索',
     ok: '指令已发送', fail: '发送失败，请确认与电视在同一局域网'
   } : {
     docTitle: 'SonyTV Remote Input', title: '📺 TV Remote Input',
-    sub: 'Type, paste long URLs, or dictate using your phone keyboard',
-    placeholder: 'Type or dictate here, then tap Send to TV...',
+    sub: 'Type or paste long URLs',
+    placeholder: 'Type here, then tap Send to TV...',
     send: 'Send to TV', sendGo: 'Send & Search', bs: '⌫ Backspace', enter: '⏎ Enter',
     clear: 'Clear TV Box', hide: 'Hide TV Keyboard',
     empty: 'Please enter text first', sent: 'Sent to TV', sentGo: 'Sent & submitted',
