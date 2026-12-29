@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">aaTV极简输入法</string>
+    <string name="app_name">TV极简输入法</string>
     <string name="subtype_label">中文拼音 / 英文 / 扫码</string>
 
     <string name="qr_title">手机扫码输入</string>
@@ -27,7 +27,7 @@
     <string name="hint_en_sym">当前为英文半角符号，按菜单或「全/半」切换中文标点</string>
 
 
-    <string name="settings_title">aaTV极简输入法</string>
+    <string name="settings_title">TV极简输入法</string>
     <string name="settings_desc">开源免费 · 无广告 · 离线中文拼音与英文输入 · 局域网手机扫码跨屏输入\n\n启用步骤：系统设置 → 语言与输入法 → 勾选并设为默认输入法\n扫码地址：%1$s</string>
     <string name="settings_open_btn">打开系统输入法设置</string>
 </resources>

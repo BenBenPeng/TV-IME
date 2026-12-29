@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">aaTV极简输入法</string>
+    <string name="app_name">TV极简输入法</string>
     <string name="subtype_label">Pinyin / English / QR</string>
 
     <string name="qr_title">Scan to Type</string>
@@ -27,7 +27,7 @@
     <string name="hint_en_sym">English symbols · Menu or 全/半 to switch</string>
 
 
-    <string name="settings_title">aaTV极简输入法</string>
+    <string name="settings_title">TV极简输入法</string>
     <string name="settings_desc">Open-source · Ad-free · Offline Pinyin &amp; English · LAN QR Typing\n\nSetup: Settings → System → Keyboard → Enable &amp; select as default\nQR URL: %1$s</string>
     <string name="settings_open_btn">Open Keyboard Settings</string>
 </resources>
