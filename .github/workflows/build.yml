@@ -1,26 +1,86 @@
-name: Withdraw TV-IME 1.0.3
+name: Build TV-IME APK
+
 on:
   push:
-    branches: [main]
+    branches: [ "main", "master" ]
+    paths-ignore:
+      - 'README*.md'
+      - 'docs/**'
+    tags: [ "v*" ]
+  workflow_dispatch:
+
 permissions:
   contents: write
+
 jobs:
-  withdraw:
-    if: github.event.head_commit.message == 'Withdraw TV-IME 1.0.3 and restore 1.0.2'
+  build:
     runs-on: ubuntu-latest
-    env:
-      GH_TOKEN: ${{ github.token }}
-      GH_REPO: BenBenPeng/TV-IME
+
     steps:
-      - name: Verify 1.0.2 APK and withdraw only v1.0.3
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 配置 JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: 配置 Gradle 8.7
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.7"
+
+      - name: 编译 Release APK
+        env:
+          TVIME_RELEASE_KEYSTORE: ${{ secrets.TVIME_RELEASE_KEYSTORE }}
+          TVIME_RELEASE_PASSWORD: ${{ secrets.TVIME_RELEASE_PASSWORD }}
         run: |
-          set -euo pipefail
-          old=$(gh release view v1.0.2 --json assets --jq '.assets[] | select(.name | endswith(".apk")) | .id')
-          test -n "$old"
-          gh release delete v1.0.3 --cleanup-tag --yes
-          if [ "$(gh api repos/BenBenPeng/TV-IME/releases/latest --jq .tag_name)" != v1.0.2 ]; then
-            gh release edit v1.0.2 --latest
+          if [ -n "$TVIME_RELEASE_KEYSTORE" ] && [ -n "$TVIME_RELEASE_PASSWORD" ]; then
+            umask 077
+            export TVIME_RELEASE_STORE_FILE="$RUNNER_TEMP/tvime-release.p12"
+            printf '%s' "$TVIME_RELEASE_KEYSTORE" | base64 --decode > "$TVIME_RELEASE_STORE_FILE"
+            trap 'rm -f "$TVIME_RELEASE_STORE_FILE"' EXIT
+            unset TVIME_RELEASE_KEYSTORE
+          elif [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            echo 'Official release signing secrets are required.' >&2
+            exit 1
           fi
-          test "$(gh api repos/BenBenPeng/TV-IME/releases/latest --jq .tag_name)" = v1.0.2
-          test "$old" = "$(gh release view v1.0.2 --json assets --jq '.assets[] | select(.name | endswith(".apk")) | .id')"
-          test "$(gh api repos/BenBenPeng/TV-IME/git/matching-refs/tags/v1.0.3 --jq '[.[] | select(.ref=="refs/tags/v1.0.3")] | length')" = 0
+          gradle :app:assembleRelease --no-daemon --stacktrace
+
+      - name: 验证轻量 APK
+        run: |
+          APK=app/build/outputs/apk/release/app-release.apk
+          unzip -t "$APK"
+          if unzip -Z1 "$APK" | grep -E '(^lib/|assets/asr/|\.onnx$)'; then
+            echo "Unexpected native or model files" && exit 1
+          fi
+          test "$(stat -c %s "$APK")" -lt 5000000
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)
+          "$APKSIGNER" verify --verbose --print-certs "$APK"
+          AAPT="$(dirname "$APKSIGNER")/aapt"
+          "$AAPT" dump badging "$APK" | grep -F "package: name='com.tv.ime'"
+
+      - name: 重命名产物
+        run: |
+          mkdir -p release-output
+          VER="${GITHUB_REF_NAME:-dev}"
+          cp app/build/outputs/apk/release/app-release.apk "release-output/TV-IME-${VER#v}.apk"
+          ls -lh release-output/
+
+      - name: 上传 APK 产物 (Artifact)
+        uses: actions/upload-artifact@v4
+        with:
+          name: TV-IME-APK
+          path: release-output/*.apk
+
+      - name: 自动发布 GitHub Release（仅 Tag 触发）
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: TV极简输入法 ${{ github.ref_name }}
+          body: |
+            正式版：遥控器操作、离线中文拼音与英文、全角/半角符号、扫码跨屏输入（16888）。
+            新开启键盘默认英文小写。中/英按键高亮当前语言；中文键帽大写，英文默认小写，长按可单次输入大写。英文数字区使用小数点。
+            极简轻量，不含语音模块。包名统一为 com.tv.ime。1.0.1 的 com.tv.ime 用户可直接覆盖升级；从更早旧包名迁移需卸载旧版并重新启用。
+          files: release-output/*.apk
