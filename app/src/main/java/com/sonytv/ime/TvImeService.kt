@@ -98,12 +98,12 @@ class TvImeService : InputMethodService() {
             .coerceIn(0, maxOf(0, overlay.width - width))
         val top = (anchorPosition[1] - overlayPosition[1] - height - dp(2)).coerceAtLeast(0)
         val button = Button(this).apply {
-            text = "大写${spec.label}"
+            text = spec.label
             isAllCaps = false
             isFocusable = false
             typeface = Typeface.DEFAULT_BOLD
             setTextColor(Color.WHITE)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
             setPadding(dp(4), 0, dp(4), 0)
             setBackgroundResource(R.drawable.key_func_bg)
             elevation = dp(8).toFloat()
@@ -553,7 +553,9 @@ class TvImeService : InputMethodService() {
                 }
             }
             for ((cIdx, spec) in row.withIndex()) {
-                val btn = createKeyButton(spec.label, spec.isFunc) {
+                // Keep uppercase KeySpec values for input logic; only change the displayed label.
+                val label = if (isLetter(spec)) spec.label.lowercase(Locale.ROOT) else spec.label
+                val btn = createKeyButton(label, spec.isFunc) {
                     inCandidateBar = false
                     curRow = rIdx
                     curCol = cIdx
