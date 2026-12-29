@@ -4,9 +4,9 @@
   <a href="README.md">简体中文</a> | <b>English</b>
 </p>
 
-[![Release](https://img.shields.io/github/v/release/BenBenPeng/SonyTV-IME?color=2563eb&label=Release)](https://github.com/BenBenPeng/SonyTV-IME/releases)
-[![Downloads](https://img.shields.io/github/downloads/BenBenPeng/SonyTV-IME/total?color=059669&label=Downloads)](https://github.com/BenBenPeng/SonyTV-IME/releases)
-[![Build](https://img.shields.io/github/actions/workflow/status/BenBenPeng/SonyTV-IME/build.yml?label=Build)](https://github.com/BenBenPeng/SonyTV-IME/actions)
+[![Release](https://img.shields.io/github/v/release/BenBenPeng/TV-IME?color=2563eb&label=Release)](https://github.com/BenBenPeng/TV-IME/releases)
+[![Downloads](https://img.shields.io/github/downloads/BenBenPeng/TV-IME/total?color=059669&label=Downloads)](https://github.com/BenBenPeng/TV-IME/releases)
+[![Build](https://img.shields.io/github/actions/workflow/status/BenBenPeng/TV-IME/build.yml?label=Build)](https://github.com/BenBenPeng/TV-IME/actions)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/Platform-Android%20TV%205.0%2B-orange.svg)](#installation--setup-adb)
 
@@ -57,7 +57,7 @@ flowchart LR
 
 ## Installation & Setup (ADB)
 
-1. Download the latest `TV极简输入法-*.apk` from the [**Releases page**](https://github.com/BenBenPeng/SonyTV-IME/releases/latest).
+1. Download the latest `TV极简输入法-*.apk` from the [**Releases page**](https://github.com/BenBenPeng/TV-IME/releases/latest).
 2. Install and enable via ADB:
 
 ```bash
