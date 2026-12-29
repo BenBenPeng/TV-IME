@@ -20,7 +20,7 @@ import android.widget.TextView
 import java.util.Locale
 
 /**
- * 大屏极简电视输入法核心服务（v1.1.4）：
+ * 大屏极简电视输入法核心服务（v1.1.5）：
  * - 紧凑 1/3 屏高度布局 + 完整遥控器方向键接管
  * - 离线中文拼音：支持多字连续全拼动态切分 + 首字母简拼联想 + 高频影视/日常词库
  * - 独立「中文符号」与「英文符号」模式，顶部状态栏清晰标识
@@ -504,12 +504,12 @@ class TvImeService : InputMethodService() {
                 listOf("A", "B", "C", "D", "E", "F", "G").map { KeySpec(it) } + KeySpec("⌫", isFunc = true, action = "BS"),
                 listOf("H", "I", "J", "K", "L", "M", "N").map { KeySpec(it) } + KeySpec("⏎", isFunc = true, action = "ENTER"),
                 listOf("O", "P", "Q", "R", "S", "T").map { KeySpec(it) } + listOf(
-                    KeySpec(getString(R.string.key_clear), isFunc = true, action = "CLEAR"),
-                    KeySpec("Shift", isFunc = true, action = "SHIFT")
+                    KeySpec("Shift", isFunc = true, action = "SHIFT"),
+                    KeySpec("␣", isFunc = true, action = "SPACE")
                 ),
                 listOf(KeySpec(getString(if (isChineseMode) R.string.key_lang_cn else R.string.key_lang_en), isFunc = true, action = "LANG")) +
                     listOf("U", "V", "W", "X", "Y", "Z").map { KeySpec(it) } +
-                    listOf(KeySpec("␣", isFunc = true, action = "SPACE"))
+                    listOf(KeySpec("符号", isFunc = true, action = "SYM"))
             )
             isChineseSymbol -> listOf(
                 listOf("，", "。", "、", "；", "：", "？", "！").map { KeySpec(it) } + KeySpec("⌫", isFunc = true, action = "BS"),
@@ -590,7 +590,7 @@ class TvImeService : InputMethodService() {
                 KeySpec("←", isFunc = true, action = "LEFT"),
                 KeySpec("→", isFunc = true, action = "RIGHT"),
                 KeySpec("0"),
-                KeySpec("␣", isFunc = true, action = "SPACE")
+                KeySpec(getString(R.string.key_clear), isFunc = true, action = "CLEAR")
             )
         )
 
