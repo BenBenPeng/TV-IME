@@ -22,7 +22,7 @@
     <string name="mode_cn_sym">中文符号</string>
     <string name="mode_en_sym">英文符号</string>
 
-    <string name="hint_default">菜单键切换中英文 · 英文 ⇧ 锁定大写 · 左侧手机扫码</string>
+    <string name="hint_default">菜单键切换中英文 · 英文 ⬆︎ 锁定大写 · 左侧手机扫码</string>
     <string name="hint_cn_sym">当前为中文全角标点，按菜单键或「全/半」切换英文符号</string>
     <string name="hint_en_sym">当前为英文半角符号，按菜单键或「全/半」切换中文标点</string>
 

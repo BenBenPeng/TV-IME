@@ -12,9 +12,15 @@
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/Platform-Android%20TV%205.0%2B-orange.svg)](#installation--setup-adb)
 
-A secure, minimalist offline input method designed for TV. **Challenging the smallest Chinese TV keyboard: about 100 KB (slim preview).** Offline Chinese Pinyin, English input, remote control and phone QR-code cross-screen typing, all included.
+A secure, minimalist offline input method designed for TV. **Challenging the smallest Chinese TV keyboard: about 100 KB!** Offline Chinese Pinyin, English input, remote control and phone QR-code cross-screen typing, all included.
 
 ---
+
+## What's new in 1.0.5
+
+- About 100 KB: R8 strips unused code and resources, with lossless dictionary compression.
+- Smaller solid Shift arrow (yellow when locked); backspace key is labeled 删除, with its existing behavior unchanged.
+- Retains mobile QR typing, original logo and Android 5.0+ support.
 
 ## What's new in 1.0.4
 
@@ -75,7 +81,7 @@ flowchart LR
 2. Install and enable via ADB:
 
 ```bash
-adb install -r TV-IME-1.0.4.apk
+adb install -r TV-IME-1.0.5.apk
 adb shell ime enable com.tv.ime/.TvImeService
 adb shell ime set com.tv.ime/.TvImeService
 ```

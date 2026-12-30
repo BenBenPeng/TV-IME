@@ -12,9 +12,15 @@
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/Platform-Android%20TV%205.0%2B-orange.svg)](#安装与启用adb)
 
-为电视打造的离线极简安全输入法。**挑战全网最小的电视中文输入法：约 100KB（精简测试版）！** 离线中文拼音、英文输入、遥控器操作，还支持手机扫码跨屏输入，一样不少。
+为电视打造的离线极简安全输入法。**挑战全网最小的电视中文输入法：约 100KB！** 离线中文拼音、英文输入、遥控器操作，还支持手机扫码跨屏输入，一样不少。
 
 ---
+
+## 1.0.5 更新
+
+- APK 约 100KB，R8 去除未使用代码与资源，词库无损压缩，保留全部原有功能。
+- Shift 使用更小的实心上箭头，锁定为黄色；退格键显示「删除」，逐字删除功能不变。
+- 保留手机扫码输入、原 Logo 与 Android 5.0+ 支持。
 
 ## 1.0.4 更新
 
@@ -75,7 +81,7 @@ flowchart LR
 2. 通过 ADB 安装并启用：
 
 ```bash
-adb install -r TV-IME-1.0.4.apk
+adb install -r TV-IME-1.0.5.apk
 adb shell ime enable com.tv.ime/.TvImeService
 adb shell ime set com.tv.ime/.TvImeService
 ```

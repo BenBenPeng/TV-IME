@@ -8,6 +8,7 @@ import android.os.Looper
 import android.text.SpannableString
 import android.text.Spanned
 import android.text.style.ForegroundColorSpan
+import android.text.style.ImageSpan
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.KeyEvent
@@ -569,7 +570,7 @@ class TvImeService : InputMethodService() {
         renderRows(numbers, numberRows, 0)
         renderRows(middle, rows, 3)
         // Rightmost column: hide, delete, and a single two-row Enter button.
-        listOf(func("收起", "HIDE"), func("⌫", "BS"), func("确定", "ENTER")).forEachIndexed { r, spec ->
+        listOf(func("收起", "HIDE"), func("删除", "BS"), func("确定", "ENTER")).forEachIndexed { r, spec ->
             val button = makeGridKey(spec, r, 11)
             button.layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(if (r == 2) 76 else 36)).apply {
                 marginStart = dp(2)
@@ -613,7 +614,19 @@ class TvImeService : InputMethodService() {
                 setSpan(ForegroundColorSpan(Color.parseColor("#FDE047")), active, active + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             }
         }
-        if (spec.action == "SHIFT" && isCapsLocked) button.setTextColor(Color.parseColor("#FDE047"))
+        if (spec.action == "SHIFT") {
+            val icon = getDrawable(R.drawable.key_shift_solid)?.mutate()
+            if (icon != null) {
+                val size = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 16f, resources.displayMetrics).toInt()
+                icon.setBounds(0, 0, size, size)
+                icon.setTint(if (isCapsLocked) Color.parseColor("#FDE047") else Color.WHITE)
+                button.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
+                button.contentDescription = getString(R.string.mode_caps)
+                button.text = SpannableString("\uFFFC").apply {
+                    setSpan(ImageSpan(icon, ImageSpan.ALIGN_BOTTOM), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                }
+            }
+        }
         keyButtons[row][col] = button
         keySpecs[row][col] = spec
         return button

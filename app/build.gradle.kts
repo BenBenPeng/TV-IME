@@ -11,8 +11,8 @@ android {
         applicationId = "com.tv.ime"
         minSdk = 21
         targetSdk = 34
-        versionCode = 16
-        versionName = "1.0.4"
+        versionCode = 17
+        versionName = "1.0.5"
 
     }
 
@@ -32,7 +32,8 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -50,9 +51,6 @@ android {
         jvmTarget = "17"
     }
 
-    androidResources {
-        noCompress += listOf("txt")
-    }
 }
 
 dependencies {

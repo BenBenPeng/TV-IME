@@ -22,7 +22,7 @@
     <string name="mode_cn_sym">CN Symbols</string>
     <string name="mode_en_sym">EN Symbols</string>
 
-    <string name="hint_default">Menu key: switch language · English ⇧: caps lock · Left: scan QR</string>
+    <string name="hint_default">Menu key: switch language · English ⬆︎: caps lock · Left: scan QR</string>
     <string name="hint_cn_sym">Chinese punctuation · Menu key or 全/半 to switch</string>
     <string name="hint_en_sym">English symbols · Menu key or 全/半 to switch</string>
 
