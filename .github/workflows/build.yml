@@ -2,7 +2,7 @@ name: Build TV-IME APK
 
 on:
   push:
-    branches: [ "main", "master" ]
+    branches: [ "main", "master", "preview-mode-key-color" ]
     paths-ignore:
       - 'README*.md'
       - 'docs/**'
@@ -44,7 +44,7 @@ jobs:
             printf '%s' "$TVIME_RELEASE_KEYSTORE" | base64 --decode > "$TVIME_RELEASE_STORE_FILE"
             trap 'rm -f "$TVIME_RELEASE_STORE_FILE"' EXIT
             unset TVIME_RELEASE_KEYSTORE
-          elif [[ "$GITHUB_REF" == refs/tags/v* || "$PUBLISH_LARGE_103" == true ]]; then
+          elif [[ "$GITHUB_REF" == refs/tags/v* || "$PUBLISH_LARGE_103" == true || "$GITHUB_REF" == refs/heads/preview-mode-key-color ]]; then
             echo 'Official release signing secrets are required.' >&2
             exit 1
           fi
@@ -60,7 +60,7 @@ jobs:
           test "$(stat -c %s "$APK")" -lt 1000000
           APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)
           "$APKSIGNER" verify --verbose --print-certs "$APK" | tee "$RUNNER_TEMP/tvime-signature.txt"
-          if [[ "$GITHUB_REF" == refs/tags/v* || "$PUBLISH_LARGE_103" == true ]]; then
+          if [[ "$GITHUB_REF" == refs/tags/v* || "$PUBLISH_LARGE_103" == true || "$GITHUB_REF" == refs/heads/preview-mode-key-color ]]; then
             grep -Fi '1b78ae28d2c7a2aa9ff0b14d12d35833a3ac2db92f28b2cdbec2558ca2c6f2d4' "$RUNNER_TEMP/tvime-signature.txt"
           fi
           AAPT="$(dirname "$APKSIGNER")/aapt"
