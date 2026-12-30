@@ -8,7 +8,6 @@ import android.os.Looper
 import android.text.SpannableString
 import android.text.Spanned
 import android.text.style.ForegroundColorSpan
-import android.text.style.RelativeSizeSpan
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.KeyEvent
@@ -604,12 +603,14 @@ class TvImeService : InputMethodService() {
                 true
             }
         }
-        if (spec.action == "LANG") {
-            val active = if (isChineseMode) 0 else 2
-            button.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
-            button.text = SpannableString("中/英").apply {
+        if (spec.action == "LANG" || spec.action == "SYM_LANG") {
+            val firstActive = if (spec.action == "LANG") isChineseMode else isChineseSymbol
+            val active = if (firstActive) 0 else 2
+            // Match the two-character Chinese function keys (e.g. 符号).
+            // Highlight the active mode by color only; both characters keep the same size.
+            button.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+            button.text = SpannableString(label).apply {
                 setSpan(ForegroundColorSpan(Color.parseColor("#FDE047")), active, active + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-                setSpan(RelativeSizeSpan(1.28f), active, active + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             }
         }
         if (spec.action == "SHIFT" && isCapsLocked) button.setTextColor(Color.parseColor("#FDE047"))
@@ -624,7 +625,7 @@ class TvImeService : InputMethodService() {
             isAllCaps = false
             setTextColor(Color.WHITE)
             val baseSize = if (label.length >= 3) 11f else 14f
-            // Keep Chinese text and language labels unchanged; enlarge letter, number and symbol keycaps.
+            // Keep Chinese function text unchanged; enlarge letter, number and symbol keycaps.
             val hasChineseText = label.any { it in '\u4E00'..'\u9FFF' }
             setTextSize(TypedValue.COMPLEX_UNIT_SP, if (hasChineseText) baseSize else baseSize + 4f)
             typeface = Typeface.DEFAULT_BOLD

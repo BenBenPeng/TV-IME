@@ -16,6 +16,11 @@ A secure, minimalist offline input method designed for TV.
 
 ---
 
+## What's new in 1.0.4
+
+- CN/EN and full/half-width mode keys match the symbol button size; only the active color changes.
+- Clearer Menu key hints for language and punctuation switching.
+
 ## What's new in 1.0.3
 
 - Larger 18sp letter, number and punctuation keycaps; Chinese action labels, candidate text and layout are unchanged.
@@ -70,7 +75,7 @@ flowchart LR
 2. Install and enable via ADB:
 
 ```bash
-adb install -r TV-IME-1.0.3.apk
+adb install -r TV-IME-1.0.4.apk
 adb shell ime enable com.tv.ime/.TvImeService
 adb shell ime set com.tv.ime/.TvImeService
 ```

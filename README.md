@@ -16,6 +16,11 @@
 
 ---
 
+## 1.0.4 更新
+
+- 中/英、全/半键与「符号」键字号统一，当前模式黄色，切换时仅变色。
+- 顶部提示明确标注菜单键切换中英文或全半角。
+
 ## 1.0.3 更新
 
 - 字母、数字和中英文标点键帽增至 18sp；中文功能键、候选词及键盘布局保持原样。
@@ -70,7 +75,7 @@ flowchart LR
 2. 通过 ADB 安装并启用：
 
 ```bash
-adb install -r TV-IME-1.0.3.apk
+adb install -r TV-IME-1.0.4.apk
 adb shell ime enable com.tv.ime/.TvImeService
 adb shell ime set com.tv.ime/.TvImeService
 ```

@@ -16,7 +16,7 @@ jobs:
   build:
     runs-on: ubuntu-24.04
     env:
-      PUBLISH_LARGE_103: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.head_commit.message == 'Release TV-IME 1.0.3 big keycaps and logo' }}
+      PUBLISH_MODE_104: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.head_commit.message == 'Release TV-IME 1.0.4 mode keys and menu hints' }}
 
     steps:
       - name: 检出代码
@@ -44,7 +44,7 @@ jobs:
             printf '%s' "$TVIME_RELEASE_KEYSTORE" | base64 --decode > "$TVIME_RELEASE_STORE_FILE"
             trap 'rm -f "$TVIME_RELEASE_STORE_FILE"' EXIT
             unset TVIME_RELEASE_KEYSTORE
-          elif [[ "$GITHUB_REF" == refs/tags/v* || "$PUBLISH_LARGE_103" == true ]]; then
+          elif [[ "$GITHUB_REF" == refs/tags/v* || "$PUBLISH_MODE_104" == true ]]; then
             echo 'Official release signing secrets are required.' >&2
             exit 1
           fi
@@ -60,7 +60,7 @@ jobs:
           test "$(stat -c %s "$APK")" -lt 1000000
           APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)
           "$APKSIGNER" verify --verbose --print-certs "$APK" | tee "$RUNNER_TEMP/tvime-signature.txt"
-          if [[ "$GITHUB_REF" == refs/tags/v* || "$PUBLISH_LARGE_103" == true ]]; then
+          if [[ "$GITHUB_REF" == refs/tags/v* || "$PUBLISH_MODE_104" == true ]]; then
             grep -Fi '1b78ae28d2c7a2aa9ff0b14d12d35833a3ac2db92f28b2cdbec2558ca2c6f2d4' "$RUNNER_TEMP/tvime-signature.txt"
           fi
           AAPT="$(dirname "$APKSIGNER")/aapt"
@@ -70,7 +70,7 @@ jobs:
         run: |
           mkdir -p release-output
           VER="${GITHUB_REF_NAME:-dev}"
-          if [[ "$PUBLISH_LARGE_103" == true ]]; then VER=1.0.3; fi
+          if [[ "$PUBLISH_MODE_104" == true ]]; then VER=1.0.4; fi
           cp app/build/outputs/apk/release/app-release.apk "release-output/TV-IME-${VER#v}.apk"
           ls -lh release-output/
 
@@ -87,23 +87,22 @@ jobs:
           name: TV极简输入法 ${{ github.ref_name }}
           body: |
             正式版：遥控器操作、离线中文拼音与英文、全角/半角符号、扫码跨屏输入（16888）。
-            新开启键盘默认英文小写；字母、数字及符号键帽 18sp，中文候选词及按键布局不变。长按弹框采用独立蓝灰底色，新增卡通键盘 Logo。
+            新开启键盘默认英文小写；字母、数字及符号键帽 18sp。中/英、全/半统一字号，当前模式黄色；菜单键提示更明确。保留卡通 Logo。
             极简轻量，不含语音模块。包名统一为 com.tv.ime。1.0.1 的 com.tv.ime 用户可直接覆盖升级；从更早旧包名迁移需卸载旧版并重新启用。
           files: release-output/*.apk
 
-      - name: 正式发布 v1.0.3（仅经批准的发布提交）
-        if: env.PUBLISH_LARGE_103 == 'true'
+      - name: 正式发布 v1.0.4（仅经批准的发布提交）
+        if: env.PUBLISH_MODE_104 == 'true'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.3
+          tag_name: v1.0.4
           target_commitish: ${{ github.sha }}
-          name: TV极简输入法 v1.0.3
+          name: TV极简输入法 v1.0.4
           make_latest: true
           body: |
-            ### 1.0.3 大字与新 Logo
-            - 字母、数字、符号放大至 18sp，中文功能键和候选词及布局不变。
-            - 大写弹框 18sp，采用独立蓝灰配色。
-            - 新增轻量卡通键盘 Logo。
-            - 保留原离线词库、手机扫码输入（16888）、英文默认及遥控器操作；无语音模块、无新增大词库。
-            - APK 小于 1 MB，包名 com.tv.ime 和固定签名不变，可直接覆盖 1.0.2。
-          files: release-output/TV-IME-1.0.3.apk
+            ### 1.0.4 模式键显示优化
+            - 中/英、全/半与「符号」键统一为 14sp，当前模式黄色，切换时字号不变。
+            - 顶部提示明确写明「菜单键切换中英文」，符号模式同样明确菜单键切换全半角。
+            - 保留原有 18sp 字母、数字、标点、卡通 Logo、扫码输入及离线词库。
+            - APK 小于 1 MB，包名 com.tv.ime 及固定签名不变，可覆盖升级。
+          files: release-output/TV-IME-1.0.4.apk
