@@ -12,7 +12,7 @@
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](../LICENSE)
 [![Platform](https://img.shields.io/badge/Platform-Android%20TV%205.0%2B-orange.svg)](#安装与启用adb)
 
-一款专为 **索尼 BRAVIA（含 Android 14 / 32 位 `armeabi-v7a`）及各类 Android TV / 电视盒子** 打造的开源极简大屏输入法。纯净无广告、无正版弹窗、无需云端账号，集 **遥控器大写锁定 + 动态拼音切分简拼 + 局域网手机扫码跨屏输入** 于一身。
+为电视打造的离线极简安全输入法
 
 ---
 

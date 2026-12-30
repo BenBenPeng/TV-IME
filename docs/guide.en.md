@@ -12,7 +12,7 @@
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](../LICENSE)
 [![Platform](https://img.shields.io/badge/Platform-Android%20TV%205.0%2B-orange.svg)](#installation--setup-adb)
 
-An open-source, lightweight, ad-free Input Method Editor (IME) designed for **Sony BRAVIA (including Android 14 / 32-bit `armeabi-v7a`)** and all **Android TV / TV Box** devices. Combines **Remote Caps Lock**, **Offline Pinyin Engine with Dynamic Segmentation & Initials Prediction**, and **Zero-App LAN QR Code Remote Typing** in one clean package.
+A secure, minimalist offline input method designed for TV.
 
 ---
 
