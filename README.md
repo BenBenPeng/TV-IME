@@ -12,7 +12,7 @@
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/Platform-Android%20TV%205.0%2B-orange.svg)](#安装与启用adb)
 
-为电视打造的离线极简安全输入法
+为电视打造的离线极简安全输入法。精简测试版仅约 **100KB**，中文拼音、英文、遥控器操作与手机扫码输入，一样不少。
 
 ---
 
