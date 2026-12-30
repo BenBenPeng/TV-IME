@@ -1,5 +1,7 @@
 # TV极简输入法 (TV Minimal IME)
 
+<p align="center"><img src="app/src/main/res/drawable-nodpi/tvime_logo.webp" width="112" alt="TV-IME Logo"></p>
+
 <p align="center">
   <a href="README.md">简体中文</a> | <b>English</b>
 </p>
@@ -13,6 +15,13 @@
 An open-source, lightweight, ad-free Input Method Editor (IME) designed for **Sony BRAVIA (including Android 14 / 32-bit `armeabi-v7a`)** and all **Android TV / TV Box** devices. Combines **Remote Caps Lock**, **Offline Pinyin Engine with Dynamic Segmentation & Initials Prediction**, and **Zero-App LAN QR Code Remote Typing** in one clean package.
 
 ---
+
+## What's new in 1.0.3
+
+- Larger 18sp letter, number and punctuation keycaps; Chinese action labels, candidate text and layout are unchanged.
+- Uppercase long-press popup stays at 18sp with a distinct blue-gray background.
+- New lightweight cartoon keyboard launcher icon.
+- Preserves the existing offline dictionary, English default and LAN QR typing. No voice module or additional dictionary; APK under 1 MB.
 
 ## UI & Feature Previews
 
@@ -61,7 +70,7 @@ flowchart LR
 2. Install and enable via ADB:
 
 ```bash
-adb install -r TV-IME-1.0.2.apk
+adb install -r TV-IME-1.0.3.apk
 adb shell ime enable com.tv.ime/.TvImeService
 adb shell ime set com.tv.ime/.TvImeService
 ```

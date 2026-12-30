@@ -1,5 +1,7 @@
 # TV极简输入法
 
+<p align="center"><img src="app/src/main/res/drawable-nodpi/tvime_logo.webp" width="112" alt="TV-IME Logo"></p>
+
 <p align="center">
   <b>简体中文</b> | <a href="README_EN.md">English</a>
 </p>
@@ -13,6 +15,13 @@
 一款专为 **索尼 BRAVIA（含 Android 14 / 32 位 `armeabi-v7a`）及各类 Android TV / 电视盒子** 打造的开源极简大屏输入法。纯净无广告、无正版弹窗、无需云端账号，集 **遥控器大写锁定 + 动态拼音切分简拼 + 局域网手机扫码跨屏输入** 于一身。
 
 ---
+
+## 1.0.3 更新
+
+- 字母、数字和中英文标点键帽增至 18sp；中文功能键、候选词及键盘布局保持原样。
+- 长按字母弹出的大写保持 18sp，弹框采用独立蓝灰底色。
+- 新增轻量卡通键盘应用 Logo。
+- 保持原有离线词库、默认英文和手机扫码输入，不引入语音或额外词库，APK 小于 1 MB。
 
 ## 界面与功能预览
 
@@ -61,7 +70,7 @@ flowchart LR
 2. 通过 ADB 安装并启用：
 
 ```bash
-adb install -r TV-IME-1.0.2.apk
+adb install -r TV-IME-1.0.3.apk
 adb shell ime enable com.tv.ime/.TvImeService
 adb shell ime set com.tv.ime/.TvImeService
 ```

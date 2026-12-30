@@ -102,9 +102,9 @@ class TvImeService : InputMethodService() {
             isFocusable = false
             typeface = Typeface.DEFAULT_BOLD
             setTextColor(Color.WHITE)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)
             setPadding(dp(4), 0, dp(4), 0)
-            setBackgroundResource(R.drawable.key_func_bg)
+            setBackgroundResource(R.drawable.key_uppercase_popup_bg)
             elevation = dp(8).toFloat()
             layoutParams = FrameLayout.LayoutParams(width, height).apply {
                 leftMargin = left
@@ -623,7 +623,10 @@ class TvImeService : InputMethodService() {
             text = label
             isAllCaps = false
             setTextColor(Color.WHITE)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, if (label.length >= 3) 11f else 14f)
+            val baseSize = if (label.length >= 3) 11f else 14f
+            // Keep Chinese text and language labels unchanged; enlarge letter, number and symbol keycaps.
+            val hasChineseText = label.any { it in '\u4E00'..'\u9FFF' }
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, if (hasChineseText) baseSize else baseSize + 4f)
             typeface = Typeface.DEFAULT_BOLD
             setBackgroundResource(if (isFunc) R.drawable.key_func_bg else R.drawable.key_bg)
             isFocusable = false
