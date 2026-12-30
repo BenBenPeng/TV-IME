@@ -12,7 +12,7 @@
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/Platform-Android%20TV%205.0%2B-orange.svg)](#installation--setup-adb)
 
-A secure, minimalist offline input method designed for TV. **Challenging the smallest Chinese TV keyboard: about 100 KB!** Offline Chinese Pinyin, English input, remote control and phone QR-code cross-screen typing, all included.
+A secure, minimalist offline input method designed for TV. **The smallest Chinese TV keyboard we know of: about 100 KB!** Offline Chinese Pinyin, English input, remote control and phone QR-code cross-screen typing, all included.
 
 ---
 
