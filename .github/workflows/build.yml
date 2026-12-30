@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     steps:
       - name: 检出代码
@@ -25,6 +25,9 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
+
+      - name: 配置 Android SDK
+        uses: android-actions/setup-android@v3
 
       - name: 配置 Gradle 8.7
         uses: gradle/actions/setup-gradle@v4
