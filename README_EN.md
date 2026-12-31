@@ -111,5 +111,8 @@ No local Android SDK required—[.github/workflows/build.yml](.github/workflows/
 
 Released under the [MIT License](LICENSE).
 
+---
 
-基于 [SonyTV-IME](https://github.com/alexfan0323-spec/SonyTV-IME)（MIT）改造，保留原作者版权与协议。
+## References & Acknowledgements
+
+Originally based on [SonyTV-IME](https://github.com/alexfan0323-spec/SonyTV-IME), this project has undergone functional refactoring and extensive R8 size optimization and is now maintained independently. We thank the original authors for their open-source contributions and retain the original MIT license and copyright notice.

@@ -111,5 +111,8 @@ adb shell ime set com.tv.ime/.TvImeService
 
 本项目基于 [MIT License](LICENSE) 开源。
 
+---
 
-基于 [SonyTV-IME](https://github.com/alexfan0323-spec/SonyTV-IME)（MIT）改造，保留原作者版权与协议。
+## 参考与致谢
+
+本项目源于 [SonyTV-IME](https://github.com/alexfan0323-spec/SonyTV-IME)，经过功能重构及 R8 深度精简优化，现已作为独立项目维护。感谢原作者的开源贡献，保留原 MIT 许可证及版权声明。
