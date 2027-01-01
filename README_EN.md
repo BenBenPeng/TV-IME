@@ -16,6 +16,26 @@ A secure, minimalist offline input method designed for TV. **The smallest Chines
 
 ---
 
+## Can't open keyboard settings? Enable directly with ADB (Fire TV and similar devices)
+
+If your TV does not open input-method settings or does not let you select a third-party keyboard (for example, Fire TV), install TV-IME and use ADB to **make it the default input method**.
+
+Enable ADB debugging on your TV and connect the computer and TV to the same local network. For Fire TV, replace `192.168.1.100` with your TV's actual IP address:
+
+```bash
+adb connect 192.168.1.100:5555
+adb -s 192.168.1.100:5555 shell settings get secure default_input_method
+adb -s 192.168.1.100:5555 shell ime enable com.tv.ime/.TvImeService
+adb -s 192.168.1.100:5555 shell ime set com.tv.ime/.TvImeService
+adb -s 192.168.1.100:5555 shell settings get secure default_input_method
+```
+
+If the last command returns `com.tv.ime/.TvImeService`, the switch succeeded. Allow the ADB authorization prompt on the TV if shown. Keep the original keyboard installed; to restore it, use `adb shell ime set` followed by the input method ID recorded before switching.
+
+Default input method selection has been verified on a second-generation Fire TV Stick 4K Max (Fire OS 8). Apps using their own built-in keyboards may not follow the system default. See [Amazon's official ADB guide](https://developer.amazon.com/docs/fire-tv/connecting-adb-to-device) for more connection details.
+
+---
+
 ## What's new in 1.0.5
 
 - About 100 KB: R8 strips unused code and resources, with lossless dictionary compression.

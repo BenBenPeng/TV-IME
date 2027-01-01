@@ -16,6 +16,26 @@
 
 ---
 
+## 无法打开输入法设置？使用 ADB 直接启用（Fire TV 等设备）
+
+如果电视无法打开输入法设置、无法选择第三方输入法（例如 Fire TV），安装本应用后，可以通过 ADB 直接将 **TV极简输入法设为默认输入法**。
+
+在电视上开启 ADB 调试，将电脑与电视连接至同一局域网。以 Fire TV 为例（将 `192.168.1.100` 替换为电视实际 IP 地址）：
+
+```bash
+adb connect 192.168.1.100:5555
+adb -s 192.168.1.100:5555 shell settings get secure default_input_method
+adb -s 192.168.1.100:5555 shell ime enable com.tv.ime/.TvImeService
+adb -s 192.168.1.100:5555 shell ime set com.tv.ime/.TvImeService
+adb -s 192.168.1.100:5555 shell settings get secure default_input_method
+```
+
+出现 `com.tv.ime/.TvImeService` 即表示切换成功。首次连接时，如电视弹出 ADB 授权提示，请选择允许。原输入法无需卸载；如需恢复，可使用 `adb shell ime set` 加上切换前记录的输入法 ID。
+
+已在 Fire TV Stick 4K Max 第二代（Fire OS 8）验证默认输入法切换成功。应用自带的专用键盘不一定受系统默认输入法设置影响。更多连接步骤参见 [Amazon 官方 ADB 指南](https://developer.amazon.com/docs/fire-tv/connecting-adb-to-device)。
+
+---
+
 ## 1.0.5 更新
 
 - APK 约 100KB，R8 去除未使用代码与资源，词库无损压缩，保留全部原有功能。
