@@ -54,7 +54,7 @@ class SettingsActivity : Activity() {
         val adbHint = TextView(this).apply {
             text = getString(R.string.settings_adb_hint)
             setTextColor(Color.parseColor("#CBD5E1"))
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
             gravity = Gravity.CENTER
             setPadding(0, 4, 0, 4)
         }
@@ -70,9 +70,12 @@ class SettingsActivity : Activity() {
                     "adb -s $target shell ime set com.tv.ime/.TvImeService"
             }
             setTextColor(Color.WHITE)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
-            typeface = Typeface.MONOSPACE
-            gravity = Gravity.CENTER
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
+            gravity = Gravity.LEFT
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { gravity = Gravity.CENTER_HORIZONTAL }
             setPadding(0, 0, 0, 12)
         }
         root.addView(adbCommands)
