@@ -30,4 +30,6 @@
     <string name="settings_title">TV极简输入法</string>
     <string name="settings_desc">开源免费 · 无广告 · 离线中文拼音与英文输入 · 局域网手机扫码跨屏输入\n\n启用步骤：系统设置 → 语言与输入法 → 勾选并设为默认输入法\n扫码地址：%1$s</string>
     <string name="settings_open_btn">打开系统输入法设置</string>
+    <string name="settings_adb_hint">无法通过设置切换？请开启 ADB 调试，在电脑终端执行以下命令：</string>
+    <string name="settings_adb_no_ip">请将电视和电脑连接至同一局域网，再重新打开此页面。</string>
 </resources>

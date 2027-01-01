@@ -11,6 +11,7 @@ import android.view.Gravity
 import android.widget.Button
 import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 
 /**
@@ -45,9 +46,36 @@ class SettingsActivity : Activity() {
             setTextColor(Color.parseColor("#CBD5E1"))
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
             gravity = Gravity.CENTER
-            setPadding(0, 20, 0, 24)
+            setPadding(0, 20, 0, 8)
         }
         root.addView(desc)
+
+        // ADB 备用说明放在二维码前，复用二维码的局域网 IPv4 地址。
+        val adbHint = TextView(this).apply {
+            text = getString(R.string.settings_adb_hint)
+            setTextColor(Color.parseColor("#CBD5E1"))
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+            gravity = Gravity.CENTER
+            setPadding(0, 4, 0, 4)
+        }
+        root.addView(adbHint)
+
+        val adbCommands = TextView(this).apply {
+            text = if (ip == "127.0.0.1" || ip.startsWith("169.254.") || ip == "0.0.0.0") {
+                getString(R.string.settings_adb_no_ip)
+            } else {
+                val target = "$ip:5555"
+                "adb connect $target\n" +
+                    "adb -s $target shell ime enable com.tv.ime/.TvImeService\n" +
+                    "adb -s $target shell ime set com.tv.ime/.TvImeService"
+            }
+            setTextColor(Color.WHITE)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+            typeface = Typeface.MONOSPACE
+            gravity = Gravity.CENTER
+            setPadding(0, 0, 0, 12)
+        }
+        root.addView(adbCommands)
 
         val qr = ImageView(this).apply {
             setImageBitmap(QrCodeUtil.generateQrBitmap(url, 300))
@@ -73,7 +101,12 @@ class SettingsActivity : Activity() {
         }
         root.addView(btnOpenSettings)
 
-        setContentView(root)
+        // 保持原有居中布局；屏幕高度不足时允许滚动。
+        setContentView(ScrollView(this).apply {
+            isFillViewport = true
+            setBackgroundColor(Color.parseColor("#0F172A"))
+            addView(root)
+        })
         btnOpenSettings.requestFocus()
     }
 }
