@@ -16,7 +16,7 @@ jobs:
   build:
     runs-on: ubuntu-24.04
     env:
-      PUBLISH_SLIM_105: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.head_commit.message == 'Release TV-IME 1.0.5 ultra-light R8 and key labels' }}
+      PUBLISH_106: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.head_commit.message == 'Release TV-IME 1.0.6 dynamic ADB setup' }}
 
     steps:
       - name: 检出代码
@@ -44,7 +44,7 @@ jobs:
             printf '%s' "$TVIME_RELEASE_KEYSTORE" | base64 --decode > "$TVIME_RELEASE_STORE_FILE"
             trap 'rm -f "$TVIME_RELEASE_STORE_FILE"' EXIT
             unset TVIME_RELEASE_KEYSTORE
-          elif [[ "$GITHUB_REF" == refs/tags/v* || "$PUBLISH_SLIM_105" == true ]]; then
+          elif [[ "$GITHUB_REF" == refs/tags/v* || "$PUBLISH_106" == true ]]; then
             echo 'Official release signing secrets are required.' >&2
             exit 1
           fi
@@ -60,17 +60,22 @@ jobs:
           test "$(stat -c %s "$APK")" -lt 200000
           APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)
           "$APKSIGNER" verify --verbose --print-certs "$APK" | tee "$RUNNER_TEMP/tvime-signature.txt"
-          if [[ "$GITHUB_REF" == refs/tags/v* || "$PUBLISH_SLIM_105" == true ]]; then
+          if [[ "$GITHUB_REF" == refs/tags/v* || "$PUBLISH_106" == true ]]; then
             grep -Fi '1b78ae28d2c7a2aa9ff0b14d12d35833a3ac2db92f28b2cdbec2558ca2c6f2d4' "$RUNNER_TEMP/tvime-signature.txt"
           fi
           AAPT="$(dirname "$APKSIGNER")/aapt"
-          "$AAPT" dump badging "$APK" | grep -F "package: name='com.tv.ime'"
+          "$AAPT" dump badging "$APK" | tee "$RUNNER_TEMP/tvime-badging.txt"
+          grep -F "package: name='com.tv.ime'" "$RUNNER_TEMP/tvime-badging.txt"
+          if [[ "$PUBLISH_106" == true ]]; then
+            grep -F "versionCode='18' versionName='1.0.6'" "$RUNNER_TEMP/tvime-badging.txt"
+            grep -Fx "sdkVersion:'21'" "$RUNNER_TEMP/tvime-badging.txt"
+          fi
 
       - name: 重命名产物
         run: |
           mkdir -p release-output
           VER="${GITHUB_REF_NAME:-dev}"
-          if [[ "$PUBLISH_SLIM_105" == true ]]; then VER=1.0.5; fi
+          if [[ "$PUBLISH_106" == true ]]; then VER=1.0.6; fi
           cp app/build/outputs/apk/release/app-release.apk "release-output/TV-IME-${VER#v}.apk"
           ls -lh release-output/
 
@@ -91,19 +96,18 @@ jobs:
             极简轻量，不含语音模块。包名统一为 com.tv.ime。1.0.1 的 com.tv.ime 用户可直接覆盖升级；从更早旧包名迁移需卸载旧版并重新启用。
           files: release-output/*.apk
 
-      - name: 正式发布 v1.0.5（仅经批准的发布提交）
-        if: env.PUBLISH_SLIM_105 == 'true'
+      - name: 正式发布 v1.0.6（仅经批准的发布提交）
+        if: env.PUBLISH_106 == 'true'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.5
+          tag_name: v1.0.6
           target_commitish: ${{ github.sha }}
-          name: TV极简输入法 v1.0.5
+          name: TV极简输入法 v1.0.6
           make_latest: true
           body: |
-            ### 1.0.5 极简正式版
-            - 约 100KB：启用 R8 代码与资源精简，词库无损压缩，删除未使用的库代码。
-            - 实心上箭头的大写锁定键缩小至 16sp，锁定仍为黄色；退格键改为「删除」，逐字删除功能不变。
-            - 顶部操作说明与实心箭头同步，保留中英/全半角颜色提示。
-            - 保留离线中文拼音、英文、手机扫码输入（16888）、原 Logo、遥控器布局与 Android 5.0+ 支持。
-            - 原包名 com.tv.ime 与固定签名不变，可直接覆盖升级。
-          files: release-output/TV-IME-1.0.5.apk
+            ### 1.0.6 正式版
+            - 设置页新增 ADB 备用启用说明，解决 Fire TV 等设备无法通过系统设置切换输入法的问题。
+            - 三条 ADB 命令自动获取电视当前局域网 IP，显示在二维码上方；中英文说明自动适配，统一字号，白色命令左对齐。
+            - 保留二维码跨屏输入、全部遥控器功能、离线拼音及英文输入、R8 精简和 Android 5.0+ 支持。
+            - APK 仍约 100KB，包名 com.tv.ime 与固定签名不变，可直接覆盖升级。
+          files: release-output/TV-IME-1.0.6.apk

@@ -16,6 +16,12 @@
 
 ---
 
+## 1.0.6 更新
+
+- 设置页新增 ADB 备用启用说明，自动填入电视局域网 IP，方便 Fire TV 等设备直接切换输入法。
+- 中英文说明统一字号，白色命令块左对齐，显示在二维码上方；保留原二维码和设置按钮。
+- 约 100KB，原包名、签名及 Android 5.0+ 支持不变，可直接覆盖升级。
+
 ## 1.0.5 更新
 
 - APK 约 100KB，R8 去除未使用代码与资源，词库无损压缩，保留全部原有功能。
@@ -99,11 +105,11 @@ flowchart LR
 
 ## 安装与启用（ADB）
 
-1. 前往 [**Releases 页面**](https://github.com/BenBenPeng/TV-IME/releases/latest) 下载最新版 `TV极简输入法-*.apk`。
+1. 前往 [**Releases 页面**](https://github.com/BenBenPeng/TV-IME/releases/latest) 下载最新版 `TV-IME-*.apk`。
 2. 通过 ADB 安装并启用：
 
 ```bash
-adb install -r TV-IME-1.0.5.apk
+adb install -r TV-IME-1.0.6.apk
 adb shell ime enable com.tv.ime/.TvImeService
 adb shell ime set com.tv.ime/.TvImeService
 ```

@@ -16,6 +16,12 @@ A secure, minimalist offline input method designed for TV. **The smallest Chines
 
 ---
 
+## What's new in 1.0.6
+
+- Added ADB fallback instructions to the settings screen, automatically using the TV's current local IP address for Fire TV and similar devices.
+- Matching Chinese and English typography, with a left-aligned white command block above the QR code. The QR code and settings button remain intact.
+- About 100 KB, with the existing package, signing certificate and Android 5.0+ support. Install over the previous version.
+
 ## What's new in 1.0.5
 
 - About 100 KB: R8 strips unused code and resources, with lossless dictionary compression.
@@ -99,16 +105,16 @@ flowchart LR
 
 ## Installation & Setup (ADB)
 
-1. Download the latest `TV极简输入法-*.apk` from the [**Releases page**](https://github.com/BenBenPeng/TV-IME/releases/latest).
+1. Download the latest `TV-IME-*.apk` from the [**Releases page**](https://github.com/BenBenPeng/TV-IME/releases/latest).
 2. Install and enable via ADB:
 
 ```bash
-adb install -r TV-IME-1.0.5.apk
+adb install -r TV-IME-1.0.6.apk
 adb shell ime enable com.tv.ime/.TvImeService
 adb shell ime set com.tv.ime/.TvImeService
 ```
 
-> You can also sideload the APK via USB drive, then enable **大屏极简输入法** under **Settings → System → Keyboard**.
+> You can also sideload the APK via USB drive, then enable **TV极简输入法** under **Settings → System → Keyboard**.
 
 ---
 

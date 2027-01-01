@@ -11,8 +11,8 @@ android {
         applicationId = "com.tv.ime"
         minSdk = 21
         targetSdk = 34
-        versionCode = 17
-        versionName = "1.0.5"
+        versionCode = 18
+        versionName = "1.0.6"
 
     }
 
