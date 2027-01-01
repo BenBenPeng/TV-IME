@@ -16,6 +16,26 @@ A secure, minimalist offline input method designed for TV. **The smallest Chines
 
 ---
 
+## What's new in 1.0.5
+
+- About 100 KB: R8 strips unused code and resources, with lossless dictionary compression.
+- Smaller solid Shift arrow (yellow when locked); backspace key is labeled 删除, with its existing behavior unchanged.
+- Retains mobile QR typing, original logo and Android 5.0+ support.
+
+## What's new in 1.0.4
+
+- CN/EN and full/half-width mode keys match the symbol button size; only the active color changes.
+- Clearer Menu key hints for language and punctuation switching.
+
+## What's new in 1.0.3
+
+- Larger 18sp letter, number and punctuation keycaps; Chinese action labels, candidate text and layout are unchanged.
+- Uppercase long-press popup stays at 18sp with a distinct blue-gray background.
+- New lightweight cartoon keyboard launcher icon.
+- Preserves the existing offline dictionary, English default and LAN QR typing. No voice module or additional dictionary; APK under 1 MB.
+
+---
+
 ## Can't open keyboard settings? Enable directly with ADB (Fire TV and similar devices)
 
 If your TV does not open input-method settings or does not let you select a third-party keyboard (for example, Fire TV), install TV-IME and use ADB to **make it the default input method**.
@@ -35,24 +55,6 @@ If the last command returns `com.tv.ime/.TvImeService`, the switch succeeded. Al
 Default input method selection has been verified on a second-generation Fire TV Stick 4K Max (Fire OS 8). Apps using their own built-in keyboards may not follow the system default. See [Amazon's official ADB guide](https://developer.amazon.com/docs/fire-tv/connecting-adb-to-device) for more connection details.
 
 ---
-
-## What's new in 1.0.5
-
-- About 100 KB: R8 strips unused code and resources, with lossless dictionary compression.
-- Smaller solid Shift arrow (yellow when locked); backspace key is labeled 删除, with its existing behavior unchanged.
-- Retains mobile QR typing, original logo and Android 5.0+ support.
-
-## What's new in 1.0.4
-
-- CN/EN and full/half-width mode keys match the symbol button size; only the active color changes.
-- Clearer Menu key hints for language and punctuation switching.
-
-## What's new in 1.0.3
-
-- Larger 18sp letter, number and punctuation keycaps; Chinese action labels, candidate text and layout are unchanged.
-- Uppercase long-press popup stays at 18sp with a distinct blue-gray background.
-- New lightweight cartoon keyboard launcher icon.
-- Preserves the existing offline dictionary, English default and LAN QR typing. No voice module or additional dictionary; APK under 1 MB.
 
 ## UI & Feature Previews
 
