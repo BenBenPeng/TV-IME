@@ -50,13 +50,11 @@ Enable ADB debugging on your TV and connect the computer and TV to the same loca
 
 ```bash
 adb connect 192.168.1.100:5555
-adb -s 192.168.1.100:5555 shell settings get secure default_input_method
 adb -s 192.168.1.100:5555 shell ime enable com.tv.ime/.TvImeService
 adb -s 192.168.1.100:5555 shell ime set com.tv.ime/.TvImeService
-adb -s 192.168.1.100:5555 shell settings get secure default_input_method
 ```
 
-If the last command returns `com.tv.ime/.TvImeService`, the switch succeeded. Allow the ADB authorization prompt on the TV if shown. Keep the original keyboard installed; to restore it, use `adb shell ime set` followed by the input method ID recorded before switching.
+If the last `ime set` command reports that the input method is selected, the switch succeeded. Allow the ADB authorization prompt on the TV if shown. Keep the original keyboard installed; to restore it, use `adb shell ime set` followed by the input method ID recorded before switching.
 
 Default input method selection has been verified on a second-generation Fire TV Stick 4K Max (Fire OS 8). Apps using their own built-in keyboards may not follow the system default. See [Amazon's official ADB guide](https://developer.amazon.com/docs/fire-tv/connecting-adb-to-device) for more connection details.
 
