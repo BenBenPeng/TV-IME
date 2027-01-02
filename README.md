@@ -50,13 +50,11 @@
 
 ```bash
 adb connect 192.168.1.100:5555
-adb -s 192.168.1.100:5555 shell settings get secure default_input_method
 adb -s 192.168.1.100:5555 shell ime enable com.tv.ime/.TvImeService
 adb -s 192.168.1.100:5555 shell ime set com.tv.ime/.TvImeService
-adb -s 192.168.1.100:5555 shell settings get secure default_input_method
 ```
 
-出现 `com.tv.ime/.TvImeService` 即表示切换成功。首次连接时，如电视弹出 ADB 授权提示，请选择允许。原输入法无需卸载；如需恢复，可使用 `adb shell ime set` 加上切换前记录的输入法 ID。
+最后一条 `ime set` 命令提示输入法已选中，即表示切换成功。首次连接时，如电视弹出 ADB 授权提示，请选择允许。原输入法无需卸载；如需恢复，可使用 `adb shell ime set` 加上切换前记录的输入法 ID。
 
 已在 Fire TV Stick 4K Max 第二代（Fire OS 8）验证默认输入法切换成功。应用自带的专用键盘不一定受系统默认输入法设置影响。更多连接步骤参见 [Amazon 官方 ADB 指南](https://developer.amazon.com/docs/fire-tv/connecting-adb-to-device)。
 
